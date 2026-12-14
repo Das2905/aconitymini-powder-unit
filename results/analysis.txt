@@ -1,0 +1,64 @@
+Phase 2: calculations and FEA of the rev. A unit
+
+ASSUMED inputs
+  layer thickness: 30-50 um, typical PBF-LB/M (thesis: 20-100 um)
+  good dose factor: 1.5-3 x the powder one layer needs (common PBF practice, not measured here)
+  wall friction mu_w: 0.3-0.5, copper powder on PLA or 316L
+  internal friction angle: 30 deg, copper powder
+  recoater load on the plate: 10 N down + 5 N along the travel, on an 8 mm wide strip across the deck
+  plate support: rim underside on the build-cylinder edge, ring r >= 70.3 mm, held in all directions
+  materials: PLA E 3.5 GPa, 316L E 193 GPa, yield 450 MPa (datasheet-typical, no coupons tested)
+  platform temperature: 200 C (user, not in the thesis); cylinder wall cooler, 20-200 C swept
+  build cylinder: steel, alpha 12e-6 /K; bore >= 140.6 mm
+  Al2O3 chip: 1.0 +-0.05 mm thick (thesis: chip top level with the deck in the 1.0 mm recess; tolerance ASSUMED)
+  print tolerances: +-0.10 mm on printed depths and positions, +-0.02 mm machined
+
+1. Dosing (Calc). Strip swept by the blade 41.1 x 64.9 mm; stroke 13.77 mm
+  layer  step   g/step  g needed  dose factor  overflow  layers/fill  in 1.5-3x
+   0.03   1.0     3.79      0.36         10.5       90 %           13  no
+   0.03   0.5     1.89      0.36          5.3       81 %           27  no
+   0.03   0.3     1.14      0.36          3.2       68 %           45  no
+   0.03   0.2     0.76      0.36          2.1       52 %           68  yes
+   0.05   1.0     3.79      0.60          6.3       84 %           13  no
+   0.05   0.5     1.89      0.60          3.2       68 %           27  no
+   0.05   0.3     1.14      0.60          1.9       47 %           45  yes
+   0.05   0.2     0.76      0.60          1.3       21 %           68  no
+  -> the thesis's 1 mm step gives 6.3-10.5x the powder a layer needs; 0.2-0.3 mm steps give 1.3-3.2x.
+
+2. Push force on the feeder powder (Calc). Column 25.0 mm in a 41.1 x 15.1 mm channel (Dh 22.1 mm, H/Dh 1.13)
+  column weight alone 0.685 N
+  mu 0.3: 0.87 N (active) to 9.7 N (passive)
+  mu 0.4: 0.94 N (active) to 28.7 N (passive)
+  mu 0.5: 1.02 N (active) to 89.7 N (passive)
+  weights on the platform axis: PLA lower plate + 128.93 g powder 3.06 N; 316L lower plate 12.85 N
+  -> pushing the powder takes between 0.87 and 89.7 N: the wall friction grows exponentially with column height and is very sensitive to mu_w and K, so only a band can be given; the rev. B drive (phase 4) is sized for the top of it.
+
+3. Upper plate on its rim under the recoater (Sim, FE, P2 tetrahedra)
+  material  h mm    elements      dof  chip sag um  deck sag um  vM p99.5 MPa  reactions N (x, y, z)
+  PLA        2.2       74106   409380       14.081       13.371         0.187  [0.0, 5.0, 11.091]
+  316L       4.0       25466   147138        0.362        0.335         0.244  [-0.0, 5.0, 17.02]
+  316L       3.0       43239   243129        0.356        0.331         0.233  [-0.0, 5.0, 17.021]
+  316L       2.2       74106   409380        0.370        0.345         0.239  [-0.0, 5.0, 17.021]
+  -> PLA sags 14.1 um under the chip, 47% of a 30 um layer, while the blade passes over it; 316L sags 0.37 um, which is negligible. The 316L values change by less than 4 % over the three meshes. The reactions balance the 10 N + 5 N load plus the weight.
+
+4. Thermal, 316L upper plate 20 -> 200 C (dT 180 K)
+  FE free growth (Sim): rim Ø +0.455 mm, skirt Ø +0.4239 mm, stress 0.0 MPa (free, should be ~0)
+  hand alpha*dT*D (Calc): rim Ø +0.447 mm, skirt Ø +0.4176 mm -> FE within 1.51 %
+  skirt in the steel build cylinder: cold diametral clearance needed so the hot skirt does not jam (Calc)
+    cylinder wall at  20 C: >= 0.418 mm
+    cylinder wall at  60 C: >= 0.35 mm
+    cylinder wall at 100 C: >= 0.283 mm
+    cylinder wall at 140 C: >= 0.215 mm
+    cylinder wall at 200 C: >= 0.114 mm
+  if the rim were clamped instead of resting: 819 MPa (Calc) > yield ~370 MPa at 200 C, so the plate must stay free to grow: resting on the rim does that
+  PLA softens above about 60 C: the PLA prototype is for runs without preheat
+
+5. Tolerance stack-ups (Calc, worst case / RSS / Monte Carlo reject rate)
+  chip top below the deck = recess depth - chip thickness; target 0 to 0.05 mm (never proud of the deck, where the blade would hit it; at most about one layer low)
+    rev A: printed recess 1.0          nominal 0.0 mm, worst case [-0.15, 0.15], RSS [-0.112, 0.112], reject 588225 ppm
+    machined recess 1.0                nominal 0.0 mm, worst case [-0.07, 0.07], RSS [-0.054, 0.054], reject 501260 ppm
+    machined recess 1.025              nominal 0.025 mm, worst case [-0.045, 0.095], RSS [-0.029, 0.079], reject 162435 ppm
+    adjustable seat, set per chip to 0.025 +-0.01 nominal 0.025 mm, worst case [0.015, 0.035], RSS [0.015, 0.035], reject 0 ppm
+  smallest gap between feeder tube and pocket wall; must stay > 0
+    rev A, printed pins 4.67 in 5.0    nominal 0.117 mm, worst case [-0.215, 0.45], RSS [-0.054, 0.289], reject 19270 ppm
+    dowel pins 5 h6 in 5 E9, machined  nominal 0.185 mm, worst case [0.081, 0.29], RSS [0.126, 0.245], reject 0 ppm
