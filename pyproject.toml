@@ -1,0 +1,18 @@
+[project]
+name = "aconitymini-powder-unit"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "build123d>=0.14.0",
+    "gmsh>=4.15.2",
+    "imageio>=2.38.2",
+    "imageio-ffmpeg>=0.8.2",
+    "matplotlib>=3.11.2",
+    "meshio>=5.3.5",
+    "numba>=0.68.1",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "pymupdf>=2.2",
+    "scikit-fem>=12.0.2",
+    "scipy>=1.18.1",
+]

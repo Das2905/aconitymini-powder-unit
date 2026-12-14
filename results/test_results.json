@@ -1,0 +1,38 @@
+{
+ "tests": {
+  "standard": {
+   "label": "standard AconityMINI feed system",
+   "step_mm": 5.0,
+   "m_in_g": 1615.0,
+   "m_out_g": 1596.28,
+   "container_included": true,
+   "trials": 1,
+   "thesis_retention_pct": 98.84,
+   "loss_g": 18.72,
+   "retention_recomputed_pct": 98.84
+  },
+  "retrofit": {
+   "label": "this unit (rev. A, PLA)",
+   "step_mm": 1.0,
+   "m_in_g": 128.93,
+   "m_out_g": 127.9,
+   "container_included": false,
+   "trials": 1,
+   "thesis_retention_pct": 99.2,
+   "loss_g": 1.03,
+   "retention_recomputed_pct": 99.2,
+   "loss_of_powder_pct": 0.8
+  }
+ },
+ "calc": {
+  "rho_bulk_g_cm3": 4.5,
+  "pocket_area_mm2": 841.75,
+  "dose_per_mm_g": 3.79,
+  "thesis_dose_per_mm_g": 3.79,
+  "stroke_mm": 13.77,
+  "deliverable_per_fill_g": 52.2,
+  "capacity_at_start_mm3": 27797.0,
+  "capacity_at_start_g": 125.1,
+  "thesis_capacity_g": 128.93
+ }
+}

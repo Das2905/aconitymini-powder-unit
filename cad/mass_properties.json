@@ -1,0 +1,40 @@
+{
+ "note": "masses from the CAD volume; PLA as the thesis prototype (FDM), 316L as the thesis upper plate (PBF-LB/M); g, cm3",
+ "parts": {
+  "upper": {
+   "part_no": "PA-110",
+   "title": "upper plate",
+   "V_cm3": 89.765,
+   "m_PLA_g": 111.3,
+   "m_316L_g": 716.3
+  },
+  "lower": {
+   "part_no": "PA-120",
+   "title": "lower plate",
+   "V_cm3": 147.944,
+   "m_PLA_g": 183.5,
+   "m_316L_g": 1180.6
+  },
+  "tray": {
+   "part_no": "PA-130",
+   "title": "overflow tray",
+   "V_cm3": 3.544,
+   "m_PLA_g": 4.4,
+   "m_316L_g": 28.3
+  },
+  "tray_pin": {
+   "part_no": "PA-131",
+   "title": "tray pin",
+   "V_cm3": 0.037,
+   "m_PLA_g": 0.046,
+   "m_316L_g": 0.298
+  },
+  "plug": {
+   "part_no": "PA-140",
+   "title": "feeder plug",
+   "V_cm3": 12.206,
+   "m_PLA_g": 15.1,
+   "m_316L_g": 97.4
+  }
+ }
+}

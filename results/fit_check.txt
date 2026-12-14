@@ -1,0 +1,11 @@
+Interference check (CAD): overlap volume of every part pair, lower plate at the start position
+
+  5 parts, 10 pairs: no clashes
+
+Dosing stroke (lower plate moved up in 0.25 mm steps; engagement = lower-plate top above the tube bottom)
+  free from engagement 6.00 mm to 19.75 mm: stroke 13.75 mm
+  lower end set by: upper: the detents reach the bottom ends of the grooves
+  below it the detents ride over the 2 mm lip under the grooves (engagement 2.25-5.75 mm, overlap up to 2.95 mm3): the snap fit that holds the plates together when they are put together
+  upper end set by: upper: the guide pins bottom in the lower-plate holes (Calc 19.77 mm)
+  thesis start position: engagement 5.958 mm (assembled height 39.042 mm)
+  calculated ends (engagement, mm): detent at groove bottom end 6.0; pins bottom in their holes 19.77; tube bottom on pocket floor 20.0; plate top on deck underside 20.0

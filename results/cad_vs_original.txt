@@ -1,0 +1,14 @@
+Scripted CAD vs. the thesis CAD (original/*.step), after moving the original into the scripted frame
+
+upper: volume original 89.845 cm3, scripted 89.765 cm3
+  material only in the original 96.6 mm3, only in the scripted model 16.1 mm3 (0.125 % of the part)
+  bounding box original [-75.25, -75.25, -25.0, 75.25, 75.25, 0.0]
+  bounding box scripted [-75.25, -75.25, -25.0, 75.25, 75.25, 0.0]
+
+lower: volume original 147.944 cm3, scripted 147.944 cm3
+  material only in the original 4.1 mm3, only in the scripted model 4.1 mm3 (0.006 % of the part)
+  bounding box original [-68.2, -68.2, 0.0, 68.2, 68.2, 21.0]
+  bounding box scripted [-68.2, -68.2, 0.0, 68.2, 68.2, 21.0]
+
+Known differences, upper plate: the thesis model's 0.17 mm x offset of the recess relative to the other
+features, and its R5 bell-mouth at the feeder-tube bottom, modelled here as a straight taper.

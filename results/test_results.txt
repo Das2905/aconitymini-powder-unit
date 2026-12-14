@@ -1,0 +1,16 @@
+Powder-loss tests (Test, thesis; one trial each)
+
+  standard AconityMINI feed system   in  1615.00 g  out  1596.28 g  loss 18.72 g  (container included, 5 mm steps)
+  this unit (rev. A, PLA)            in   128.93 g  out   127.90 g  loss  1.03 g  (powder only, 1 mm steps)
+
+  absolute loss: 18.72 g (standard) vs 1.03 g (this unit) (Test, one trial each; the powder quantities and feed steps differ, so this is not a like-for-like ratio)
+  retrofit: 0.8 % of the powder put in was lost (Test)
+  thesis retention 98.84 % (standard) is out/in with the container in both masses; the powder-only figure is unknown because the container mass was not recorded
+  thesis note: most of the standard-system loss went into gaps in the machine in the first run; later runs lost less once those were full (observation, not measured)
+
+Dosing (Calc, bulk density 4.5 g/cm3 from the thesis)
+
+  per 1 mm rise of the lower plate: pocket 45.5 x 18.5 mm = 841.75 mm2 -> 3.79 g (thesis: 3.79 g)
+  dosing stroke 13.77 mm (results/fit_check.txt) -> 52.2 g can be pushed out per fill
+  powder space at the start position (CAD): 27797 mm3 -> 125.1 g (thesis: about 128.93 g, the mass used in the retrofit test)
+  so one fill of the retrofit test was more powder than one stroke can deliver; the rest stays in the feeder and is recovered with it

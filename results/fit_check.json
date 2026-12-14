@@ -1,0 +1,38 @@
+{
+ "start": {
+  "upper/lower": 0.0,
+  "upper/tray": 0,
+  "upper/tray_pin_1": 0,
+  "upper/tray_pin_2": 0,
+  "lower/tray": 0,
+  "lower/tray_pin_1": 0,
+  "lower/tray_pin_2": 0,
+  "tray/tray_pin_1": 0,
+  "tray/tray_pin_2": 0,
+  "tray_pin_1/tray_pin_2": 0
+ },
+ "snap": {
+  "from_": 2.25,
+  "to": 5.75,
+  "max_overlap_mm3": 2.95
+ },
+ "stroke": {
+  "engage_free_from": 6.0,
+  "engage_free_to": 19.75,
+  "stroke_mm": 13.75,
+  "step": 0.25,
+  "limit_low": [
+   "upper"
+  ],
+  "limit_high": [
+   "upper"
+  ],
+  "engage_start": 5.958,
+  "calc": {
+   "detent at groove bottom end": 6.0,
+   "pins bottom in their holes": 19.77,
+   "tube bottom on pocket floor": 20.0,
+   "plate top on deck underside": 20.0
+  }
+ }
+}
