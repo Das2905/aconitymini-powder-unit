@@ -1,0 +1,151 @@
+{
+ "label": "Sim (coarse-grained DEM) vs Test",
+ "test": {
+  "near": 30.1,
+  "at_ovf": 67.5,
+  "length": 92.6,
+  "growth": 0.606,
+  "loss": 0.8
+ },
+ "test_fan": {
+  "range_mm": [
+   5,
+   60
+  ],
+  "width_at_0_mm": 29.0,
+  "growth_mm_per_mm": 0.606,
+  "half_angle_deg": 16.9
+ },
+ "calc_dose_g_per_mm": 3.79,
+ "runs": {
+  "mur0.1": {
+   "case": "\u03bcr 0.1, no cohesion",
+   "mur": 0.1,
+   "bond": 0.0,
+   "n_particles": 7524,
+   "strokes": 12,
+   "gap_mm": 1.5,
+   "max_overlap_pct_d50": 8.51,
+   "fan_stroke": 12,
+   "fan_length_mm": 93.0,
+   "width_near_feeder_mm": 62.8,
+   "width_at_overflow_mm": 72.2,
+   "fan": {
+    "width_at_0_mm": 63.4,
+    "growth_mm_per_mm": 0.164,
+    "half_angle_deg": 4.7,
+    "range_mm": [
+     5.0,
+     59.0
+    ]
+   },
+   "out_of_feeder_g": 32.22,
+   "deck_g": 14.058,
+   "overflow_g": 18.152,
+   "lost_g": 0.011,
+   "lost_pct": 0.03,
+   "overflow_pct": 56.3,
+   "dose_per_stroke_g_mean_last_half": 3.44,
+   "dose_per_stroke_g": [
+    0.0,
+    0.01,
+    1.5,
+    3.26,
+    3.43,
+    3.36,
+    3.55,
+    3.34,
+    3.72,
+    3.36,
+    3.29,
+    3.4
+   ]
+  },
+  "mur0.2": {
+   "case": "\u03bcr 0.2, no cohesion",
+   "mur": 0.2,
+   "bond": 0.0,
+   "n_particles": 7524,
+   "strokes": 12,
+   "gap_mm": 1.5,
+   "max_overlap_pct_d50": 7.99,
+   "fan_stroke": 12,
+   "fan_length_mm": 87.0,
+   "width_near_feeder_mm": 61.2,
+   "width_at_overflow_mm": 65.8,
+   "fan": {
+    "width_at_0_mm": 62.2,
+    "growth_mm_per_mm": 0.098,
+    "half_angle_deg": 2.8,
+    "range_mm": [
+     5.0,
+     59.0
+    ]
+   },
+   "out_of_feeder_g": 31.4,
+   "deck_g": 13.344,
+   "overflow_g": 18.054,
+   "lost_g": 0.003,
+   "lost_pct": 0.01,
+   "overflow_pct": 57.5,
+   "dose_per_stroke_g_mean_last_half": 3.49,
+   "dose_per_stroke_g": [
+    0.0,
+    0.01,
+    0.48,
+    3.19,
+    3.26,
+    3.54,
+    3.54,
+    3.36,
+    3.59,
+    3.46,
+    3.6,
+    3.36
+   ]
+  },
+  "mur0.1_bo3": {
+   "case": "\u03bcr 0.1, Bo 3",
+   "mur": 0.1,
+   "bond": 3.0,
+   "n_particles": 7524,
+   "strokes": 12,
+   "gap_mm": 1.5,
+   "max_overlap_pct_d50": 9.55,
+   "fan_stroke": 12,
+   "fan_length_mm": 79.0,
+   "width_near_feeder_mm": 53.4,
+   "width_at_overflow_mm": 48.7,
+   "fan": {
+    "width_at_0_mm": 57.9,
+    "growth_mm_per_mm": -0.391,
+    "half_angle_deg": -11.1,
+    "range_mm": [
+     5.0,
+     59.0
+    ]
+   },
+   "out_of_feeder_g": 28.51,
+   "deck_g": 3.28,
+   "overflow_g": 25.233,
+   "lost_g": 0.0,
+   "lost_pct": 0.0,
+   "overflow_pct": 88.5,
+   "dose_per_stroke_g_mean_last_half": 3.45,
+   "dose_per_stroke_g": [
+    0.0,
+    0.0,
+    0.0,
+    1.22,
+    3.4,
+    3.19,
+    3.39,
+    3.46,
+    3.56,
+    3.43,
+    3.35,
+    3.51
+   ]
+  }
+ }
+}

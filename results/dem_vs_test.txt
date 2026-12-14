@@ -1,0 +1,35 @@
+DEM (Sim, coarse-grained: 0.8-1.2 mm grains standing in for ~15-45 um copper) vs Test
+
+Test fan (photo, ±5 % scale): width 29.0 mm + 0.606 x distance (5-60 mm), half-angle 16.9 deg, fan length 92.6 mm
+Test loss: 0.8 % of the powder (retrofit, one trial; includes powder left in the unit)
+Calc dose: 3.79 g per 1 mm stroke (bulk 4.5 g/cm3)
+
+case                    w 0-10  w ovf  length  growth  lost %  ovf % g/stroke  overlap
+--------------------------------------------------------------------------------------
+μr 0.1, no cohesion       62.8   72.2    93.0   0.164    0.03   56.3     3.44     8.5%
+μr 0.2, no cohesion       61.2   65.8    87.0   0.098    0.01   57.5     3.49     8.0%
+μr 0.1, Bo 3              53.4   48.7    79.0  -0.391    0.00   88.5     3.45     9.6%
+Test                      30.1   67.5    92.6   0.606    0.80            3.79  (g/stroke: Calc)
+
+Widths in mm, on the stroke whose fan reaches furthest (12 strokes of 1 mm). w 0-10: mean width over the
+  first 10 mm after the feeder; w ovf: mean width 60-66 mm, at the near edge of the overflow;
+  growth: slope of a line fit over 5-60 mm (mm of width per mm of travel); ovf %: share of the powder out of
+  the feeder that went into the overflow; g/stroke: mean mass out of the feeder per stroke, second half of
+  the run; overlap: largest grain overlap seen in the run, % of d50 (guideline: below about 1-2 %).
+
+Width at the overflow (Test 67.5 mm, ±6.4): matched by μr 0.1, no cohesion, μr 0.2, no cohesion.
+Fan length (Test 92.6 mm, ±7.6): matched by μr 0.1, no cohesion, μr 0.2, no cohesion.
+Width near the feeder (Test 30.1 mm, ±4.5): matched by no case.
+Loss off the rim: Sim 0.00-0.03 % vs Test 0.8 % (an upper bound): consistent, the loss is small in both.
+Mass per stroke: Sim 3.44-3.49 g vs Calc 3.79 g (-9 to -8 %; the packing of the coarse grains, not the 4.5 g/cm3 bulk density, sets it).
+Cohesion (μr 0.1, Bo 3): the coarse grains stick to the heap in front of the blade, which carries
+  88 % of the powder into the overflow and leaves only streaks on the deck. Its widths
+  are the edges of those streaks, not of a fan. At this one value tried, cohesion between the 1 mm
+  stand-in grains does not reproduce how 15-45 um copper behaves in a 1.5 mm blade gap.
+Near the feeder the cohesionless powder slumps sideways out of the opening before the blade arrives
+  (61-63 mm wide vs 30 mm on the photo), from the first strokes on; rolling
+  resistance (μr 0.1 vs 0.2) hardly changes this.
+Contact stiffness: the largest overlap is 9.6 % of d50, above the usual 1-2 % guideline. The soft
+  spring (kn 200 N/m) keeps the time step affordable; it makes the packing softer than real powder.
+
+Not compared: layer thickness and surface quality (the grains are ~33x too large for that).
