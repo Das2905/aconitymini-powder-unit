@@ -1,0 +1,33 @@
+Rev. B sizing (Calc)
+
+ASSUMED
+  screw/nut friction: mu 0.15 (steel screw, polymer anti-backlash nut)
+  bushing friction: 2 N for the two dry plain bushings (central drive, small side load)
+  motor: NEMA 17, 34 mm body, 1.0 A/phase, holding torque 0.28 N m, pull-out torque at 30 rpm 0.22 N m (typical datasheet values for this size; a part is to be picked against them)
+  encoder: 12-bit magnetic, 4096 counts/rev on the motor's rear shaft
+  driver: 16 microsteps
+  margin: 1.5 on the worst-case push force
+  layer: 30-50 um (as phase 2)
+  chip: Al2O3, 40 x 40 x 1.0 mm, flatness and thickness +-0.05
+
+Loads on the dosing axis
+  powder push force 0.94 N (active, mu 0.4) to 89.7 N (passive, mu 0.5): phase 2
+  cup 131.6 g (316L) + full cup of powder 75.8 g + nut/bushings -> 2.23 N; bushings 2.0 N
+  worst case 93.9 N; design force x1.5 = 140.9 N
+
+Lead screw Tr8 x 2: lead angle 5.2 deg < friction angle 8.83 deg -> self-locking (True): the cup holds its position with the motor off
+  efficiency 0.364; torque 0.123 N m at the design force, 0.0045 N m typical
+  buckling (fixed-free, 40 mm free): 20121 N, 143x the design force
+
+Motor NEMA 17 / 34 mm: pull-out 0.22 N m at 30 rpm -> margin 1.79 at the design force; 56 % of full torque is needed in the worst case
+  resolution: 0.625 um per microstep, encoder 0.488 um per count = 1.85 mg of powder
+
+Dosing: 0.25 mm per dose -> 0.947 g; one layer needs 0.36-0.6 g (30-50 um) -> dose factor 1.58-2.63 (rev. A, 1 mm: 6.3-10.5)
+  54 doses (51.1 g) per fill; 0.25 s per dose at 1 mm/s
+
+Chip carrier on three M4 x 0.35 screws (46 x 46 mm triangle)
+  height: 9.7 um per 10 deg of screw turn; free travel 2.475 mm below the nominal setting
+  tilt: up to 2.7 deg about either axis (high edge at the nominal height, the low edge of the carrier clear of the seat floor); 43.6 arcsec per 10 deg of screw turn
+  set on the bench with a dial gauge across deck and chip: chip top 0-50 um below the deck (phase 2 stack-up: a fixed recess cannot hold this)
+
+Envelope (CAD): 137.5 mm below the deck, r 68.0 mm below the skirt, no clashes over the stroke

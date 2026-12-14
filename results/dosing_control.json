@@ -1,0 +1,44 @@
+{
+ "label": "Sim",
+ "assumed": "powder force 1 N, 5 % jams 20-90 N; bulk density +-3 %; losses ~ current^2",
+ "cases": {
+  "A open loop, 100 % current": {
+   "dose_nominal_g": 0.947,
+   "mean_g": 0.947,
+   "sd_pct": 0.97,
+   "worst_short_pct": -3.0,
+   "doses_short_gt_5pct": 0,
+   "stalls": 0,
+   "boosts": 0,
+   "travel_missing_mm": 0.0,
+   "jams": 20
+  },
+  "B open loop, 25 % current": {
+   "dose_nominal_g": 0.947,
+   "mean_g": 0.928,
+   "sd_pct": 14.04,
+   "worst_short_pct": -100.0,
+   "doses_short_gt_5pct": 10,
+   "stalls": 10,
+   "boosts": 0,
+   "travel_missing_mm": 2.5,
+   "jams": 20
+  },
+  "C closed loop, 25 % current + boost": {
+   "dose_nominal_g": 0.947,
+   "mean_g": 0.947,
+   "sd_pct": 0.97,
+   "worst_short_pct": -3.0,
+   "doses_short_gt_5pct": 0,
+   "stalls": 10,
+   "boosts": 10,
+   "travel_missing_mm": 0.0,
+   "jams": 20
+  }
+ },
+ "power_W": {
+  "A open loop, 100 % current": 5.6,
+  "B open loop, 25 % current": 0.35,
+  "C closed loop, 25 % current + boost": 0.45
+ }
+}

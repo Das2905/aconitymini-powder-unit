@@ -1,0 +1,10 @@
+Rev. B fit check (CAD)
+
+  cup engagement  6.00 mm (19 parts): no clashes
+  cup engagement 12.75 mm (19 parts): no clashes
+  cup engagement 19.50 mm (19 parts): no clashes
+
+  stroke 13.5 mm: cup top 0.50 mm below the deck underside at the top end
+  lead screw reaches 16.0 mm into the 18.0 mm stem bore at the bottom end
+  widest point below the skirt: r 68.00 mm (build cylinder bore >= Ø140.6, r 70.30, ASSUMED)
+  depth below the deck top: 137.5 mm (thesis: AconityMINI envelope 190 mm high; the platform must be lowered out of the way, ASSUMED possible)

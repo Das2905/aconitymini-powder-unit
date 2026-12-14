@@ -1,0 +1,17 @@
+{
+ "positions": {
+  "6.00": [],
+  "12.75": [],
+  "19.50": []
+ },
+ "stroke": [
+  6.0,
+  19.5
+ ],
+ "cup_top_to_deck_at_end": 0.5,
+ "r_max_below_skirt": 68.0,
+ "bore_min": 140.6,
+ "depth_below_deck": 137.5,
+ "screw_into_stem_at_start": 16.0,
+ "stem_bore_depth": 18.0
+}

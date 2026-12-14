@@ -1,0 +1,89 @@
+{
+ "assumed": {
+  "screw/nut friction": "mu 0.15 (steel screw, polymer anti-backlash nut)",
+  "bushing friction": "2 N for the two dry plain bushings (central drive, small side load)",
+  "motor": "NEMA 17, 34 mm body, 1.0 A/phase, holding torque 0.28 N m, pull-out torque at 30 rpm 0.22 N m (typical datasheet values for this size; a part is to be picked against them)",
+  "encoder": "12-bit magnetic, 4096 counts/rev on the motor's rear shaft",
+  "driver": "16 microsteps",
+  "margin": "1.5 on the worst-case push force",
+  "layer": "30-50 um (as phase 2)",
+  "chip": "Al2O3, 40 x 40 x 1.0 mm, flatness and thickness +-0.05"
+ },
+ "loads": {
+  "F_powder_typ": 0.94,
+  "F_powder_max": 89.7,
+  "m_cup_g": 131.6,
+  "m_powder_g": 75.8,
+  "F_weight": 2.23,
+  "F_bushings": 2.0,
+  "F_max": 93.9,
+  "F_design": 140.9
+ },
+ "screw": {
+  "lead_mm": 2.0,
+  "d2_mm": 7.0,
+  "lead_angle_deg": 5.2,
+  "friction_angle_deg": 8.83,
+  "efficiency": 0.364,
+  "self_locking": true,
+  "T_design_Nm": 0.123,
+  "T_typ_Nm": 0.0045,
+  "buckling_N": 20121,
+  "buckling_margin": 143
+ },
+ "motor": {
+  "T_pullout_Nm": 0.22,
+  "T_hold_Nm": 0.28,
+  "margin": 1.79,
+  "rpm_at_dose_speed": 30.0,
+  "current_for_design_pct": 56
+ },
+ "resolution": {
+  "um_per_microstep": 0.625,
+  "um_per_count": 0.488,
+  "mg_per_count": 1.85
+ },
+ "dosing": {
+  "step_mm": 0.25,
+  "g_per_dose": 0.947,
+  "need_g": [
+   0.36,
+   0.6
+  ],
+  "dose_factor": [
+   2.63,
+   1.58
+  ],
+  "doses_per_fill": 54,
+  "g_per_fill": 51.1,
+  "time_per_dose_s": 0.25
+ },
+ "carrier": {
+  "pitch_mm": 0.35,
+  "um_per_10deg_turn": 9.7,
+  "free_drop_mm": 2.475,
+  "tilt_max_deg": 2.7,
+  "tilt_res_arcsec": 43.6,
+  "span_mm": [
+   46.0,
+   46.0
+  ]
+ },
+ "envelope": {
+  "positions": {
+   "6.00": [],
+   "12.75": [],
+   "19.50": []
+  },
+  "stroke": [
+   6.0,
+   19.5
+  ],
+  "cup_top_to_deck_at_end": 0.5,
+  "r_max_below_skirt": 68.0,
+  "bore_min": 140.6,
+  "depth_below_deck": 137.5,
+  "screw_into_stem_at_start": 16.0,
+  "stem_bore_depth": 18.0
+ }
+}
