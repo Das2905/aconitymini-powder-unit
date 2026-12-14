@@ -2,7 +2,13 @@
 
 The AconityMINI is a small metal printer that works by laser powder bed fusion (PBF-LB/M). Its standard powder feed spreads powder over the whole Ø140 mm build platform. That is fine for normal builds. It wastes powder when you only want a thin layer on a small ceramic chip, and the powder costs a lot (copper, active brazing alloys).
 
-For my project thesis (May 2025) I designed, 3D printed and tested a two-plate unit that sits in the build cylinder:
+For my project thesis (May 2025) I designed, 3D printed and tested a two-plate unit that sits in the build cylinder. After the thesis I checked the design with calculations, FEA and a DEM simulation of the spreading. Then I designed a rev. B with its own motorised dosing axis.
+
+![DEM of the powder spreading over the unit](docs/images/demo.gif)
+
+A short video of the whole project is attached to the [latest release](../../releases/latest).
+
+The rev. A unit:
 
 - The **upper plate** rests on the cylinder edge. It holds the ceramic chip in a recess, flush with the spreading surface.
 - The **lower plate** is screwed to the build platform. Each 1 mm step of the platform pushes about 3.8 g of powder up a feeder channel in front of the recoater blade.
@@ -10,7 +16,7 @@ For my project thesis (May 2025) I designed, 3D printed and tested a two-plate u
 
 ![Upper plate in the AconityMINI](docs/images/upper_plate_in_machine.jpg)
 
-> **What is real and what is not.** I built the unit in PLA and tested it in the AconityMINI. One trial was run per configuration, so every Test number below comes from a single run. The CAD, drawings and calculations in this repo are scripted from my thesis CAD. Every number is labelled **Test** (measured in the thesis), **Calc** (calculated here) or **Sim** (simulated here). Values that are not documented anywhere are marked **ASSUMED**.
+> **What is real and what is not.** I built the unit in PLA and tested it in the AconityMINI. One trial was run per configuration, so every Test number below comes from a single run. The CAD, drawings and calculations in this repo are scripted from my thesis CAD. Rev. B is a design only: it has not been built or tested. Every number is labelled **Test** (measured in the thesis), **Calc** (calculated here) or **Sim** (simulated here). Values that are not documented anywhere are marked **ASSUMED**.
 
 ## Results
 
@@ -22,7 +28,7 @@ For my project thesis (May 2025) I designed, 3D printed and tested a two-plate u
 | feed step | 5 mm | 1 mm (3.79 g per step) | Test / Calc |
 | layer on the Al₂O₃ chip | uneven, edge thinning, powder outside the build zone | even, no recoater drag seen | Test (visual) |
 
-The absolute loss is the number to compare. My thesis also quotes retention as 98.84 % (standard) vs 99.20 % (this unit). The standard-feed figure divides by a mass that includes the powder container, which was not weighed separately. So that percentage looks better than it is, and the two percentages should not be compared. For this unit, 0.8 % of the powder put in was lost. The two runs also used different amounts of powder and different feed steps, so they are not like-for-like. A fair repeat is planned (see below). Details: [results/test_results.txt](results/test_results.txt).
+The absolute loss is the number to compare. My thesis also quotes retention as 98.84 % (standard) vs 99.20 % (this unit). The standard-feed figure divides by a mass that includes the powder container, which was not weighed separately. So that percentage looks better than it is, and the two percentages should not be compared. For this unit, 0.8 % of the powder put in was lost. The two runs also used different amounts of powder and different feed steps, so they are not like-for-like. A fair repeat is on the list under [Next steps](#next-steps). Details: [results/test_results.txt](results/test_results.txt).
 
 | standard feed: powder spread over the whole platform | this unit: powder kept on the spreading surface |
 |---|---|
@@ -71,18 +77,117 @@ Reports: [results/cad_vs_original.txt](results/cad_vs_original.txt), [results/fi
 - The tray floor is 1.5 mm, the same as its walls.
 - The use of the feeder plug (PA-140) is not described in the thesis.
 
+## Calculations and FEA
+
+After the thesis I went back over the design with numbers ([tools/analysis.py](tools/analysis.py), full report with every ASSUMED input in [results/analysis.txt](results/analysis.txt)).
+
+| question | answer | label |
+|---|---|---|
+| Is a 1 mm step a good dose? | No. It gives 6.3–10.5× the powder a 30–50 µm layer needs, so 84–90 % of it ends up in the overflow. Steps of 0.2–0.3 mm give 1.3–3.2×. | Calc |
+| How hard is it to push the powder up the feeder? | Between 0.87 and 89.7 N (Janssen, active to passive state). The wall friction makes this a wide band, not one number. | Calc |
+| Does the deck sag under the recoater? | PLA: 14.1 µm under the chip, about half of a 30 µm layer. 316L: 0.37 µm. Blade load 10 N down + 5 N along the travel (ASSUMED). | Sim (FE) |
+| Is a 316L plate fine at 200 °C preheat? | The skirt grows 0.42 mm in diameter (FE within 1.5 % of the hand calc). Resting on the rim lets it grow freely; clamped, it would see 819 MPa. The skirt needs 0.11–0.42 mm cold clearance in the bore, depending on how warm the cylinder wall gets. PLA is for cold runs only. | Sim / Calc |
+| Can a fixed recess keep the chip flush? | No. A 1.0 ±0.05 mm chip in a printed 1.0 mm recess ends up outside "0–0.05 mm below the deck" 59 % of the time. A machined 1.025 mm recess still misses 16 %. An adjustable seat misses none. | Calc (Monte Carlo) |
+| Do printed guide pins keep the feeder tube off the pocket wall? | 1.9 % of assemblies would touch. Machined dowel pins: none. | Calc (Monte Carlo) |
+
+![FEA of the upper plate](results/fea_upper.png)
+
+I also measured the powder fan on the photo of my test ([tools/photo_fan.py](tools/photo_fan.py), scale from the 41.1 mm feeder slot, ±5 %). It is 29 mm wide plus 0.61 mm for every mm of travel (a half-angle of 16.9°). It is 67 mm wide at the overflow and 92.6 mm long (Test). This is what the DEM below is compared with.
+
+These numbers shaped rev. B: smaller doses, a drive sized for the top of the force band, a metal plate and an adjustable chip seat.
+
+## DEM simulation of the spreading
+
+To see whether a simulation can predict where the powder goes, I wrote a 3D discrete element model of the spreading over the rev. A geometry ([sim/dem_spread.py](sim/dem_spread.py)). It models the feeder, the deck with its openings, the overflow, the rim and the blade. The lower plate rises 1 mm per stroke, then the blade sweeps across the plate, 12 strokes per run.
+
+The real copper powder is 15–45 µm. Simulating that would take billions of grains, so I used about 7,500 grains of 0.8–1.2 mm (coarse graining) with a blade gap of 1.5 grain diameters. This makes the layer far thicker than the real one, so layer thickness and surface quality are not compared. The contact parameters are ASSUMED (typical values for metal powder), and I ran three cases: rolling resistance μr 0.1 and 0.2 without cohesion, and μr 0.1 with cohesion (Bond number 3).
+
+![DEM top view after 12 strokes](results/dem_topview.png)
+
+| | μr 0.1 | μr 0.2 | μr 0.1 + cohesion | Test / Calc |
+|---|---|---|---|---|
+| fan width at the overflow | 72.2 mm | 65.8 mm | (streaks) | 67.5 mm (Test, photo) |
+| fan length | 93.0 mm | 87.0 mm | (streaks) | 92.6 mm (Test, photo) |
+| fan width in the first 10 mm | 62.8 mm | 61.2 mm | (streaks) | 30.1 mm (Test, photo) |
+| powder off the rim | 0.03 % | 0.01 % | 0.00 % | ≤ 0.8 % (Test, weighed) |
+| powder into the overflow | 56 % | 58 % | 88 % | not measured |
+| powder out of the feeder per stroke | 3.44 g | 3.49 g | 3.45 g | 3.79 g (Calc) |
+
+All Sim. What the model gets right and what it does not:
+
+- **Right:** the far end of the fan (its width at the overflow and its length, within the photo's ±5 % scale plus 3 mm), the very small loss off the rim, and the mass per stroke (8–9 % below the Calc, set by how the coarse grains pack).
+- **Wrong:** the start of the fan. Without cohesion the powder slumps sideways out of the feeder before the blade arrives, so the fan is about 62 mm wide where the photo shows 30 mm. Doubling the rolling resistance hardly changes that.
+- **Cohesion did not fix it.** With cohesion the 1 mm grains stick to the heap in front of the blade, which carries 88 % of the powder into the overflow and leaves only streaks. Cohesion acts between 30 µm grains in reality, and one cohesive 1 mm grain does not behave like a cluster of them. I tried one value (Bo 3, ASSUMED from a van der Waals estimate scaled to the grain size).
+- **Limitation:** the contact springs are soft to keep the run time down (about 45 min per case on a laptop). The largest overlap reaches 8–10 % of a grain diameter, above the usual 1–2 % guideline.
+
+Both the model and the test say the powder goes to the deck and the overflow, not off the plate. The narrow start of the real fan needs a finer model (smaller grains near the feeder, or a calibrated cohesion model) to reproduce. Full comparison: [results/dem_vs_test.txt](results/dem_vs_test.txt).
+
+![DEM vs Test](results/dem_vs_test.png)
+
+## Rev. B: a motorised dosing axis (design, not built)
+
+![Rev. B, cut at x = 0](docs/images/revb_render.png)
+
+Rev. A needs the machine's build platform to push the powder, 1 mm at a time. Rev. B keeps the powder path I tested (feeder channel, short 25 mm tube, overflow and tray) and puts the dosing on its own axis under the feeder:
+
+- a dosing cup (the rev. A pocket, 45.5 × 18.5 mm) on two Ø6 guide rods with plain bushings;
+- a NEMA 17 stepper with a Tr8 × 2 lead screw, an anti-backlash nut in the cup stem and a 12-bit encoder on the rear shaft;
+- a chip carrier on three M4 × 0.35 grub screws, so the chip height and tilt are set on the bench instead of trusting a recess.
+
+| check | result | label |
+|---|---|---|
+| fit | no clashes at the bottom, middle and top of the 13.5 mm stroke; 137.5 mm deep, widest point r 68 mm inside the Ø140.6 bore | Calc (CAD) |
+| push force | worst case 93.9 N, axis designed for 140.9 N (×1.5) | Calc |
+| lead screw | self-locking (lead angle 5.2° < friction angle 8.8°), so the cup holds with the motor off; buckling load 143× the design force | Calc |
+| motor | pull-out torque margin 1.79 at 30 rpm | Calc (ASSUMED datasheet values) |
+| dose | 0.25 mm = 0.95 g, which is 1.6–2.6× a 30–50 µm layer (rev. A: 6.3–10.5×); 54 doses per fill | Calc |
+| resolution | 0.49 µm of cup travel per encoder count = 1.85 mg of powder | Calc |
+| chip carrier | 9.7 µm of height per 10° turn of a grub screw; tilt up to 2.7° | Calc |
+| closed vs open loop | at 25 % motor current with jams on 5 % of the doses (20–90 N, ASSUMED): open loop stalled 10 times and lost 2.5 mm of travel without noticing; closed loop saw every stall, raised the current and lost nothing, at 0.45 W instead of 5.6 W at full current | Sim |
+
+![Dosing control simulation](results/dosing_control.png)
+
+Drawings (assembly and four parts): [docs/drawings/revb/revb_drawings.pdf](docs/drawings/revb/revb_drawings.pdf). BOM: [docs/bom_revb.md](docs/bom_revb.md). Reports: [results/revb_sizing.txt](results/revb_sizing.txt), [results/fit_check_revb.txt](results/fit_check_revb.txt).
+
+Still open, to be checked on the machine (ASSUMED for now):
+
+- a cable feedthrough into the chamber;
+- room for the 137.5 mm deep axis with the platform lowered;
+- motor temperature with the platform at 200 °C. Steppers are usually rated for about 80 °C on the case, so preheated runs need a heat shield or a longer drive.
+
+A cheaper route without new hardware is to keep rev. A and script finer platform steps (0.2–0.3 mm).
+
+## Next steps
+
+- Repeat the loss test like-for-like: the same powder mass and feed step for both systems, the container weighed on its own, at least three runs each.
+- Measure the layer on the chip (thickness and coverage), not only the loss.
+- Build rev. B in 316L and weigh the dose per step against the 0.95 g Calc.
+
 ## Repo layout
 
 ```
-cad/params.py          every dimension, with its source (STEP / DWG / THESIS / ASSUMED)
-cad/plates.py          scripted CAD (build123d)
-cad/build.py           -> cad/step/*.step, cad/stl/*.stl, cad/mass_properties.json
-original/              my thesis STEP files, unchanged
-tools/compare_original.py   scripted CAD vs the thesis STEP
-tools/check_fit.py     interference and stroke sweep -> results/fit_check.*
-tools/drawings.py      -> docs/drawings/*.pdf
-tools/bom.py           -> docs/bom.md, docs/bom.csv
-tools/test_results.py  thesis tests and dosing numbers -> results/test_results.*
+cad/params.py            every rev. A dimension, with its source (STEP / DWG / THESIS / ASSUMED)
+cad/plates.py            rev. A scripted CAD (build123d)
+cad/build.py             -> cad/step/*.step, cad/stl/*.stl, cad/mass_properties.json
+cad/params_revb.py       rev. B dimensions and the bought parts
+cad/revb.py              rev. B scripted CAD, assembly at any stroke position
+original/                my thesis STEP files, unchanged
+tools/compare_original.py    scripted CAD vs the thesis STEP
+tools/check_fit.py       rev. A interference and stroke sweep -> results/fit_check.*
+tools/drawings.py        rev. A drawings -> docs/drawings/*.pdf
+tools/bom.py             -> docs/bom.md, docs/bom_revb.md (+ .csv)
+tools/test_results.py    thesis tests and dosing numbers -> results/test_results.*
+tools/fea.py             small FE helper (gmsh mesh, scikit-fem P2 tetrahedra)
+tools/analysis.py        dosing, push force, FEA, thermal, stack-ups -> results/analysis.*
+tools/photo_fan.py       powder fan measured on the test photo -> results/fan_photo.*
+sim/dem_spread.py        DEM of the spreading (numba) -> results/dem/<case>.json
+tools/dem_report.py      DEM vs Test -> results/dem_vs_test.*, results/dem_topview.png
+tools/check_fit_revb.py  rev. B fit check -> results/fit_check_revb.*
+tools/revb_sizing.py     rev. B axis sizing -> results/revb_sizing.*
+sim/dosing_control.py    open vs closed loop dosing -> results/dosing_control.*
+tools/drawings_revb.py   rev. B drawings -> docs/drawings/revb/*.pdf
+tools/render.py          shaded cut-away renders -> docs/images/rev*_render.png
+tools/make_video.py      demo video and README GIF
 ```
 
 Run it (Python 3.12, [uv](https://docs.astral.sh/uv/)):
@@ -95,14 +200,26 @@ uv run python tools/check_fit.py
 uv run python tools/drawings.py
 uv run python tools/bom.py
 uv run python tools/test_results.py
+uv run python tools/analysis.py
+uv run python tools/photo_fan.py
+uv run python sim/dem_spread.py --mur 0.1 --strokes 12 --tag mur0.1            # about 45 min each on a 10-core laptop
+uv run python sim/dem_spread.py --mur 0.2 --strokes 12 --tag mur0.2
+uv run python sim/dem_spread.py --mur 0.1 --bond 3 --strokes 12 --tag mur0.1_bo3
+uv run python tools/dem_report.py
+uv run python tools/check_fit_revb.py
+uv run python tools/revb_sizing.py
+uv run python sim/dosing_control.py
+uv run python tools/drawings_revb.py
+uv run python tools/render.py
+uv run python tools/make_video.py
 ```
 
 ## Status
 
-| phase | content | state |
+| part | content | state |
 |---|---|---|
-| 1 | design as built: scripted CAD, drawings, BOM, fit check, thesis test data | done |
-| 2 | calculations and FEA: dosing, push force on the powder column, PLA vs 316L under recoater load, 200 °C preheat | planned |
-| 3 | DEM simulation of the powder spreading, compared with the tests | planned |
-| 4 | rev. B: motorised dosing axis with an encoder (closed loop) and a substrate tilt stage | planned |
-| 5 | write-up and demo video | planned |
+| rev. A as built | scripted CAD, drawings, BOM, fit check, thesis test data | done |
+| calculations and FEA | dosing, push force, PLA vs 316L under the recoater, 200 °C preheat, stack-ups | done |
+| DEM | powder spreading over the unit, compared with the test photo and the weighed loss | done |
+| rev. B | motorised dosing axis with encoder, adjustable chip carrier: CAD, sizing, control sim, drawings, BOM | designed, not built |
+| write-up | README, renders, demo video | done |
