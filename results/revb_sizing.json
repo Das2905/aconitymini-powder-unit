@@ -1,7 +1,7 @@
 {
  "assumed": {
   "screw/nut friction": "mu 0.15 (steel screw, polymer anti-backlash nut)",
-  "bushing friction": "2 N for the two dry plain bushings (central drive, small side load)",
+  "bushing friction": "mu 0.2 (dry polymer plain bushings on ground steel rods); the side load comes from the plate weight acting off the screw axis (CAD centre of mass)",
   "motor": "NEMA 17, 34 mm body, 1.0 A/phase, holding torque 0.28 N m, pull-out torque at 30 rpm 0.22 N m (typical datasheet values for this size; a part is to be picked against them)",
   "encoder": "12-bit magnetic, 4096 counts/rev on the motor's rear shaft",
   "driver": "16 microsteps",
@@ -12,12 +12,14 @@
  "loads": {
   "F_powder_typ": 0.94,
   "F_powder_max": 89.7,
-  "m_cup_g": 131.6,
+  "m_plate_g": 431.0,
+  "ecc_mm": 39.0,
+  "M_tilt_Nm": 0.165,
   "m_powder_g": 75.8,
-  "F_weight": 2.23,
-  "F_bushings": 2.0,
-  "F_max": 93.9,
-  "F_design": 140.9
+  "F_weight": 5.27,
+  "F_bushings": 4.3,
+  "F_max": 99.3,
+  "F_design": 148.9
  },
  "screw": {
   "lead_mm": 2.0,
@@ -26,17 +28,17 @@
   "friction_angle_deg": 8.83,
   "efficiency": 0.364,
   "self_locking": true,
-  "T_design_Nm": 0.123,
-  "T_typ_Nm": 0.0045,
+  "T_design_Nm": 0.13,
+  "T_typ_Nm": 0.0092,
   "buckling_N": 20121,
-  "buckling_margin": 143
+  "buckling_margin": 135
  },
  "motor": {
   "T_pullout_Nm": 0.22,
   "T_hold_Nm": 0.28,
-  "margin": 1.79,
+  "margin": 1.69,
   "rpm_at_dose_speed": 30.0,
-  "current_for_design_pct": 56
+  "current_for_design_pct": 59
  },
  "resolution": {
   "um_per_microstep": 0.625,
@@ -79,11 +81,12 @@
    6.0,
    19.5
   ],
-  "cup_top_to_deck_at_end": 0.5,
-  "r_max_below_skirt": 68.0,
+  "plate_top_to_deck_at_end": 0.5,
+  "pocket_floor_below_tube_at_end": 0.5,
+  "r_max_below_skirt": 68.2,
   "bore_min": 140.6,
-  "depth_below_deck": 137.5,
-  "screw_into_stem_at_start": 16.0,
-  "stem_bore_depth": 18.0
+  "depth_below_deck": 129.5,
+  "screw_into_nut_bore_at_start": 16.0,
+  "nut_bore_depth": 18.0
  }
 }

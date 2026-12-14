@@ -2,7 +2,7 @@
 
     uv run python tools/render.py
         -> docs/images/reva_render.png    rev. A (as built), cut at x = 0
-        -> docs/images/revb_render.png    rev. B (design, not built), cut at x = 0 through the dosing axis
+        -> docs/images/revb_render.png    rev. B (design, not built), cut at x = 0 through the lift axis
 
 Flat shading, two lights, dark lines where the surface turns sharply or a part ends; faces on the cut plane are
 drawn darker, like the hatched faces of a section. render_parts() is reused by tools/make_video.py.
@@ -137,7 +137,7 @@ def revb_parts(e=None, cutx=0.0):
     from cad.params_revb import REVB
     a = RB.assembly(e if e is not None else REVB["engage_start"])
     def col(k):
-        if k in ("base",): return COL["alu"]
+        if k in ("base", "lower"): return COL["alu"]
         if k in ("motor", "encoder"): return COL["black"]
         if k.startswith(("bushing", "nut")): return COL["bronze"]
         if k == "chip": return COL["chip"]

@@ -1,4 +1,4 @@
-"""Rev. B dosing axis: open-loop vs closed-loop (encoder) control over many doses (Sim).
+"""Rev. B lower-plate lift axis: open-loop vs closed-loop (encoder) control over many doses (Sim).
 
 Why closed loop: a stepper inside the build chamber should run at low current to stay cool. At low current a
 powder jam (the top of the Janssen band from phase 2) can make the motor lose steps; open loop never notices, so
@@ -11,7 +11,7 @@ for that move and finishes it. The simulation runs 500 doses of 0.25 mm in three
 Model (Sim): 5 kHz time steps; the rotor follows the commanded position while the load torque is below the
 available pull-out torque; above it the rotor slips every electrical cycle and does not advance (stall). Open
 loop does not know; closed loop sees the lag on the encoder, boosts the current and finishes the move. Load torque = (powder force + weight + bushings) x lead / (2 pi eta), from
-results/revb_sizing.json. Encoder: 4096 counts/rev. Dose mass = cup area x real travel x bulk density.
+results/revb_sizing.json. Encoder: 4096 counts/rev. Dose mass = pocket area x real plate travel x bulk density.
 
 ASSUMED (no measurement exists): powder force per dose 1 N (active Janssen) and, in 5 % of doses, a jam force
 drawn between 20 and 90 N (up to the passive bound); bulk density scatter +-3 % (1 sigma 1 %); motor losses
@@ -32,14 +32,14 @@ import numpy as np  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from cad import params as P  # noqa: E402
-from cad.params_revb import REVB as B  # noqa: E402
+from cad.params_revb import POCKET_AREA, REVB as B  # noqa: E402
 
 SZ = json.load(open(os.path.join(ROOT, "results", "revb_sizing.json")))
 LEAD = B["screw_lead"] * 1e-3                  # m/rev
 ETA = SZ["screw"]["efficiency"]
 T_PO = SZ["motor"]["T_pullout_Nm"]
 F_OTHER = SZ["loads"]["F_weight"] + SZ["loads"]["F_bushings"]
-AREA = B["cup_in"][0] * B["cup_in"][1]         # mm2
+AREA = POCKET_AREA                             # mm2, the rev. A pocket
 RHO = P.POWDER["rho_bulk"] * 1e-3              # g/mm3
 FULL = LEAD / 200                              # m per full step
 USTEP = FULL / 16
@@ -140,7 +140,7 @@ def main():
         tr = np.array(tr)
         axs[0].plot(tr[:, 0], tr[:, 2], "k" + ls, lw=1.3, label=name)
     axs[0].plot(tr[:, 0], tr[:, 1], color="0.7", lw=0.8, label="command")
-    axs[0].set_xlabel("time (s)"); axs[0].set_ylabel("cup travel (mm)"); axs[0].legend(fontsize=6.5, frameon=False)
+    axs[0].set_xlabel("time (s)"); axs[0].set_ylabel("lower-plate travel (mm)"); axs[0].legend(fontsize=6.5, frameon=False)
     axs[0].set_title("one 0.25 mm dose against a 70 N jam", fontsize=9)
     for (name, rows), col in zip(runs.items(), ("0.15", "0.55", "0.8")):
         pos = np.cumsum([r["travel_mm"] for r in rows])
@@ -155,7 +155,7 @@ def main():
     axs[2].set_title("500 doses (bulk density ±3 % in all)", fontsize=9); axs[2].legend(fontsize=6.5, frameon=False)
     for a in axs:
         a.grid(alpha=0.3, lw=0.4)
-    fig.suptitle("Rev. B dosing axis: open loop vs closed loop (Sim; jam forces ASSUMED)", fontsize=9)
+    fig.suptitle("Rev. B lift axis: open loop vs closed loop (Sim; jam forces ASSUMED)", fontsize=9)
     fig.tight_layout(); fig.savefig(os.path.join(ROOT, "results", "dosing_control.png"), dpi=150); plt.close(fig)
 
 

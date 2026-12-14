@@ -56,14 +56,14 @@ def revb():
     from cad import revb as RB
     from cad.params_revb import MATERIALS_B, PART_NOS_B, RHO
     made = [("1", "upper", "Upper plate rev. B", 1, "316L, PBF-LB/M + machined deck, seat and holes", RB.upper),
-            ("2", "cup", "Dosing cup", 1, "316L, machined or PBF-LB/M + reamed bores", RB.cup),
+            ("2", "lower", "Lower plate rev. B (moves as a whole)", 1, "EN AW-6061-T6, machined, bushing bores reamed H7", RB.lower),
             ("3", "base", "Base (motor mount)", 1, "EN AW-6061-T6, machined", RB.base),
-            ("4", "rod", "Guide rod Ø6 h6, M4 ends", 2, "316L, ground", RB.rod),
+            ("4", "rod", "Guide rod Ø6 h6, M4 ends", 3, "316L, ground", RB.rod),
             ("5", "carrier", "Chip carrier", 1, "316L, machined, top flat 0.01", RB.carrier)]
     bought = [("6", "Stepper NEMA 17, 34 mm body, integrated Tr8 x 2 lead screw (>= 0.22 N m pull-out at 30 rpm)", 1),
               ("7", "Anti-backlash flange nut Tr8 x 2", 1), ("8", "Magnetic encoder, 12 bit, rear shaft", 1),
-              ("9", "Dry plain bushing 6 x 10 x 20", 2), ("10", "Grub screw M4 x 0.35, flat point", 3),
-              ("11", "Screw M3 x 10 + compression spring ~5 N", 2), ("12", "Screws M4 (rods to deck and base), M3 (motor, nut)", 8),
+              ("9", "Dry plain bushing 6 x 10 x 20", 3), ("10", "Grub screw M4 x 0.35, flat point", 3),
+              ("11", "Screw M3 x 10 + compression spring ~5 N", 2), ("12", "Screws M4 (rods to deck and base), M3 (motor, nut)", 14),
               ("13", "Closed-loop stepper driver (step/dir with encoder input) + chamber feedthrough cable", 1),
               ("14", "Overflow tray PA-130 + 2 pins PA-131 from rev. A", 1)]
     head = ["item", "part no.", "name", "qty", "material / process", "mass g (Calc)"]

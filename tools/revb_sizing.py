@@ -1,4 +1,4 @@
-"""Rev. B sizing (Calc): dosing axis (lead screw, motor, encoder), dose resolution, chip carrier (height and tilt).
+"""Rev. B sizing (Calc): lower-plate lift axis (lead screw, motor, encoder), dose resolution, chip carrier (height, tilt).
 
 Loads come from the phase 2 results (results/analysis.json): the push force on the feeder powder is only known as a
 band (Janssen, active to passive). The drive is sized for the top of the band with a margin, so it cannot stall
@@ -16,12 +16,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from cad import params as P  # noqa: E402
 from cad import revb  # noqa: E402
-from cad.params_revb import MATERIALS_B, PART_NOS_B, REVB as B, RHO  # noqa: E402
+from cad.params_revb import MATERIALS_B, POCKET_AREA, REVB as B, RHO  # noqa: E402
 
 G = 9.81
 ASSUMED = {
     "screw/nut friction": "mu 0.15 (steel screw, polymer anti-backlash nut)",
-    "bushing friction": "2 N for the two dry plain bushings (central drive, small side load)",
+    "bushing friction": "mu 0.2 (dry polymer plain bushings on ground steel rods); the side load comes from the"
+                        " plate weight acting off the screw axis (CAD centre of mass)",
     "motor": "NEMA 17, 34 mm body, 1.0 A/phase, holding torque 0.28 N m, pull-out torque at 30 rpm 0.22 N m"
              " (typical datasheet values for this size; a part is to be picked against them)",
     "encoder": "12-bit magnetic, 4096 counts/rev on the motor's rear shaft",
@@ -37,10 +38,16 @@ def main():
     jan = an["push"]["janssen"]
     F_pow_max = max(v["passive"] for v in jan.values()); F_pow_typ = jan["mu 0.4"]["active"]
     s0 = revb.stack()
-    m_cup = revb.cup().volume * 1e-3 * RHO[MATERIALS_B["cup"]]
-    m_powder = B["cup_in"][0] * B["cup_in"][1] * B["cup_depth"] * P.POWDER["rho_bulk"] * 1e-3
-    F_w = (m_cup + m_powder + 20.0) * 1e-3 * G                         # + nut and bushings ~20 g
-    F_bush = 2.0
+    from build123d import CenterOf
+    plate = revb.lower()
+    m_plate = plate.volume * 1e-3 * RHO[MATERIALS_B["lower"]]
+    m_powder = POCKET_AREA * P.LOWER["pocket_depth"] * P.POWDER["rho_bulk"] * 1e-3
+    F_w = (m_plate + m_powder + 30.0) * 1e-3 * G                       # + nut and three bushings ~30 g
+    # the screw is under the pocket (0, feed_y); the powder force acts there, the plate weight at its centre of mass:
+    # the offset tilts the plate and three bushings of length bush_len take it as edge forces 2 M / bush_len
+    ecc = abs(P.UPPER["feed_y"] - plate.center(CenterOf.MASS).Y)   # mm
+    M_tilt = m_plate * 1e-3 * G * ecc * 1e-3                           # N m
+    F_bush = round(0.2 * 2 * M_tilt / (B["bush_len"] * 1e-3) + 1.0, 2)  # + 1 N for fit and dirt
     F_max = F_pow_max + F_w + F_bush
     F_design = 1.5 * F_max
 
@@ -59,7 +66,7 @@ def main():
     steps = 200 * 16
     res_step = lead / steps * 1e3                                       # um per microstep
     res_enc = lead / 4096 * 1e3
-    area = B["cup_in"][0] * B["cup_in"][1]
+    area = POCKET_AREA
     g_per_um = area * 1e-3 * P.POWDER["rho_bulk"] * 1e-3
     strip = an["dosing"]["strip_mm"]
     need = {t: strip[0] * strip[1] * t * P.POWDER["rho_bulk"] * 1e-3 for t in (0.03, 0.05)}
@@ -78,7 +85,8 @@ def main():
     tilt_max = math.degrees(math.atan(drop / B["carrier"]))
     tilt_res = math.degrees(math.atan(pitch / 36 / base_y)) * 3600      # 10 deg of screw turn, arcsec
 
-    out = dict(assumed=ASSUMED, loads=dict(F_powder_typ=F_pow_typ, F_powder_max=F_pow_max, m_cup_g=round(m_cup, 1),
+    out = dict(assumed=ASSUMED, loads=dict(F_powder_typ=F_pow_typ, F_powder_max=F_pow_max, m_plate_g=round(m_plate, 1), ecc_mm=round(ecc, 1),
+                                           M_tilt_Nm=round(M_tilt, 3),
                                            m_powder_g=round(m_powder, 1), F_weight=round(F_w, 2), F_bushings=F_bush,
                                            F_max=round(F_max, 1), F_design=round(F_design, 1)),
                screw=dict(lead_mm=lead, d2_mm=d2, lead_angle_deg=round(math.degrees(lam), 2),
@@ -100,13 +108,15 @@ def main():
     json.dump(out, open(os.path.join(ROOT, "results", "revb_sizing.json"), "w"), indent=1)
     L = out["loads"]; S = out["screw"]; Mo = out["motor"]; R = out["resolution"]; D = out["dosing"]; C = out["carrier"]
     lines = ["Rev. B sizing (Calc)", "", "ASSUMED"] + [f"  {k}: {v}" for k, v in ASSUMED.items()] + [
-        "", "Loads on the dosing axis",
+        "", "Loads on the lift axis (it raises the whole lower plate, as the manual 1 mm steps did in rev. A)",
         f"  powder push force {L['F_powder_typ']} N (active, mu 0.4) to {L['F_powder_max']} N (passive, mu 0.5): phase 2",
-        f"  cup {L['m_cup_g']} g (316L) + full cup of powder {L['m_powder_g']} g + nut/bushings -> {L['F_weight']} N;"
-        f" bushings {L['F_bushings']} N",
+        f"  lower plate {L['m_plate_g']} g (6061) + full pocket of powder {L['m_powder_g']} g + nut/bushings -> "
+        f"{L['F_weight']} N",
+        f"  the plate's centre of mass is {L['ecc_mm']} mm off the screw -> {L['M_tilt_Nm']} N m on the bushings ->"
+        f" friction {L['F_bushings']} N (incl. 1 N for fit and dirt)",
         f"  worst case {L['F_max']} N; design force x1.5 = {L['F_design']} N", "",
         f"Lead screw Tr{B['screw_d']:g} x {lead:g}: lead angle {S['lead_angle_deg']} deg < friction angle "
-        f"{S['friction_angle_deg']} deg -> self-locking ({S['self_locking']}): the cup holds its position with the motor off",
+        f"{S['friction_angle_deg']} deg -> self-locking ({S['self_locking']}): the plate holds its position with the motor off",
         f"  efficiency {S['efficiency']}; torque {S['T_design_Nm']} N m at the design force, {S['T_typ_Nm']} N m typical",
         f"  buckling (fixed-free, {L_free:.0f} mm free): {S['buckling_N']} N, {S['buckling_margin']}x the design force", "",
         f"Motor NEMA 17 / 34 mm: pull-out {T_pullout} N m at {Mo['rpm_at_dose_speed']:.0f} rpm -> margin {Mo['margin']} at the "

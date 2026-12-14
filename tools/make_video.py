@@ -107,9 +107,9 @@ def cad_stroke(which, sec, text, sub, tag):
         from cad.params_revb import REVB
         lo_e, hi_e = REVB["engage_start"], REVB["engage_start"] + REVB["stroke"]
         a = RB.assembly(lo_e)
-        moving = {"cup", "nut", "bushing_1", "bushing_2"}
+        moving = set(RB.MOVING)
         def col(k):
-            if k == "base": return COL["alu"]
+            if k in ("base", "lower"): return COL["alu"]
             if k in ("motor", "encoder"): return COL["black"]
             if k.startswith(("bushing", "nut")): return COL["bronze"]
             if k == "chip": return COL["chip"]
@@ -235,14 +235,14 @@ def main():
     segs.append(hold(slide([I("results/dem_vs_test.png")], "Loss off the rim is small in both: 0.00-0.03 % (Sim), 0.8 % (Test)",
                            "with cohesion (Bo 3) the coarse grains clump and 88 % goes into the overflow",
                            "Sim"), 5))
-    segs.append(cad_stroke("B", 2.5 if a.quick else 5.0, "Rev. B (design, not built): its own dosing axis",
-                           "NEMA 17 + self-locking Tr8x2 lead screw + encoder; 0.25 mm doses = 0.95 g; tilt-set chip carrier",
+    segs.append(cad_stroke("B", 2.5 if a.quick else 5.0, "Rev. B (design, not built): the whole lower plate on a motorised axis",
+                           "3 guide rods, NEMA 17 + self-locking Tr8x2 lead screw + encoder; 0.25 mm doses = 0.95 g; tilt-set chip carrier",
                            "design"))
     segs.append(hold(slide([I("results/dosing_control.png")], "Closed loop catches stalls that open loop misses",
-                           "25 % current: open loop lost 2.5 mm of travel in 10 stalls; closed loop boosted and lost none",
+                           "25 % current: open loop lost 2.75 mm of travel in 11 stalls; closed loop boosted and lost none",
                            "Sim"), 5))
     segs.append(hold(slide([pdf_page(I("docs/drawings/revb/PB-100_assembly.pdf"))], "Drawings, BOM and sizing for rev. B",
-                           "Calc: 93.9 N worst-case push, motor margin 1.79, 0.49 µm per encoder count",
+                           "Calc: 99.3 N worst-case load, motor margin 1.69, 0.49 µm per encoder count",
                            "design"), 4))
     segs.append(hold(title(["Every number is labelled Test, Calc or Sim"],
                            ["rev. A was built and tested; rev. B is a design, not built",

@@ -2,7 +2,7 @@
 
 The AconityMINI is a small metal printer that works by laser powder bed fusion (PBF-LB/M). Its standard powder feed spreads powder over the whole Ø140 mm build platform. That is fine for normal builds. It wastes powder when you only want a thin layer on a small ceramic chip, and the powder costs a lot (copper, active brazing alloys).
 
-For my project thesis (May 2025) I designed, 3D printed and tested a two-plate unit that sits in the build cylinder. After the thesis I checked the design with calculations, FEA and a DEM simulation of the spreading. Then I designed a rev. B with its own motorised dosing axis.
+For my project thesis (May 2025) I designed, 3D printed and tested a two-plate unit that sits in the build cylinder. After the thesis I checked the design with calculations, FEA and a DEM simulation of the spreading. Then I designed a rev. B in which a motor lifts the lower plate.
 
 ![DEM of the powder spreading over the unit](docs/images/demo.gif)
 
@@ -127,26 +127,27 @@ Both the model and the test say the powder goes to the deck and the overflow, no
 
 ![DEM vs Test](results/dem_vs_test.png)
 
-## Rev. B: a motorised dosing axis (design, not built)
+## Rev. B: a motorised lower plate (design, not built)
 
 ![Rev. B, cut at x = 0](docs/images/revb_render.png)
 
-Rev. A needs the machine's build platform to push the powder, 1 mm at a time. Rev. B keeps the powder path I tested (feeder channel, short 25 mm tube, overflow and tray) and puts the dosing on its own axis under the feeder:
+In rev. A the whole lower plate moves up and pushes the powder in its pocket into the feeder. The build platform does the lifting, in 1 mm steps set by hand. In my thesis I listed a motorised vertical actuator with encoder feedback for the lower plate as future work. Rev. B is that design. It keeps the concept and the powder path I tested (lower plate with pocket and catch dish, feeder channel, short 25 mm tube, overflow and tray) and gives the lower plate its own axis:
 
-- a dosing cup (the rev. A pocket, 45.5 × 18.5 mm) on two Ø6 guide rods with plain bushings;
-- a NEMA 17 stepper with a Tr8 × 2 lead screw, an anti-backlash nut in the cup stem and a 12-bit encoder on the rear shaft;
-- a chip carrier on three M4 × 0.35 grub screws, so the chip height and tilt are set on the bench instead of trusting a recess.
+- The whole lower plate (the rev. A plate, now in 6061) rides on three Ø6 guide rods with plain bushings. These replace the printed pins and detents.
+- The axis hangs from the upper plate, so the dose no longer depends on where the build platform is.
+- A NEMA 17 stepper on a base disc at the bottom of the rods drives a Tr8 × 2 lead screw. The screw sits right under the pocket, in line with the powder force. An anti-backlash nut sits in a boss under the plate, and a 12-bit encoder is on the motor's rear shaft.
+- A chip carrier on three M4 × 0.35 grub screws lets me set the chip height and tilt on the bench instead of trusting a recess.
 
 | check | result | label |
 |---|---|---|
-| fit | no clashes at the bottom, middle and top of the 13.5 mm stroke; 137.5 mm deep, widest point r 68 mm inside the Ø140.6 bore | Calc (CAD) |
-| push force | worst case 93.9 N, axis designed for 140.9 N (×1.5) | Calc |
-| lead screw | self-locking (lead angle 5.2° < friction angle 8.8°), so the cup holds with the motor off; buckling load 143× the design force | Calc |
-| motor | pull-out torque margin 1.79 at 30 rpm | Calc (ASSUMED datasheet values) |
+| fit | no clashes at the bottom, middle and top of the 13.5 mm stroke; at the top the pocket floor is 0.5 mm below the tube; 129.5 mm deep, widest point r 68.2 mm inside the Ø140.6 bore | Calc (CAD) |
+| load | powder push up to 89.7 N + plate 431 g + powder 76 g + bushing friction 4.3 N (the plate's centre of mass is 39 mm off the screw) = 99.3 N worst case; axis designed for 148.9 N (×1.5) | Calc |
+| lead screw | self-locking (lead angle 5.2° < friction angle 8.8°), so the plate holds with the motor off; buckling load 135× the design force | Calc |
+| motor | pull-out torque margin 1.69 at 30 rpm | Calc (ASSUMED datasheet values) |
 | dose | 0.25 mm = 0.95 g, which is 1.6–2.6× a 30–50 µm layer (rev. A: 6.3–10.5×); 54 doses per fill | Calc |
-| resolution | 0.49 µm of cup travel per encoder count = 1.85 mg of powder | Calc |
+| resolution | 0.49 µm of plate travel per encoder count = 1.85 mg of powder | Calc |
 | chip carrier | 9.7 µm of height per 10° turn of a grub screw; tilt up to 2.7° | Calc |
-| closed vs open loop | at 25 % motor current with jams on 5 % of the doses (20–90 N, ASSUMED): open loop stalled 10 times and lost 2.5 mm of travel without noticing; closed loop saw every stall, raised the current and lost nothing, at 0.45 W instead of 5.6 W at full current | Sim |
+| closed vs open loop | at 25 % motor current with jams on 5 % of the doses (20–90 N, ASSUMED): open loop stalled 11 times and lost 2.75 mm of travel without noticing; closed loop saw every stall, raised the current and lost nothing, at 0.47 W instead of 5.6 W at full current | Sim |
 
 ![Dosing control simulation](results/dosing_control.png)
 
@@ -155,7 +156,7 @@ Drawings (assembly and four parts): [docs/drawings/revb/revb_drawings.pdf](docs/
 Still open, to be checked on the machine (ASSUMED for now):
 
 - a cable feedthrough into the chamber;
-- room for the 137.5 mm deep axis with the platform lowered;
+- room for the 129.5 mm deep axis with the platform lowered;
 - motor temperature with the platform at 200 °C. Steppers are usually rated for about 80 °C on the case, so preheated runs need a heat shield or a longer drive.
 
 A cheaper route without new hardware is to keep rev. A and script finer platform steps (0.2–0.3 mm).
@@ -164,7 +165,7 @@ A cheaper route without new hardware is to keep rev. A and script finer platform
 
 - Repeat the loss test like-for-like: the same powder mass and feed step for both systems, the container weighed on its own, at least three runs each.
 - Measure the layer on the chip (thickness and coverage), not only the loss.
-- Build rev. B in 316L and weigh the dose per step against the 0.95 g Calc.
+- Build rev. B (upper plate in 316L, lower plate in 6061) and weigh the dose per step against the 0.95 g Calc.
 
 ## Repo layout
 
@@ -226,5 +227,5 @@ uv run python tools/make_video.py
 | rev. A as built | scripted CAD, drawings, BOM, fit check, thesis test data | done |
 | calculations and FEA | dosing, push force, PLA vs 316L under the recoater, 200 °C preheat, stack-ups | done |
 | DEM | powder spreading over the unit, compared with the test photo and the weighed loss | done |
-| rev. B | motorised dosing axis with encoder, adjustable chip carrier: CAD, sizing, control sim, drawings, BOM | designed, not built |
+| rev. B | motorised lower plate (lead screw + encoder, 3 guide rods), adjustable chip carrier: CAD, sizing, control sim, drawings, BOM | designed, not built |
 | write-up | README, renders, demo video | done |
