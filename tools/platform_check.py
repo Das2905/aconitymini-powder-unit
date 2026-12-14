@@ -84,9 +84,10 @@ def main():
         f" screw circle is r {r_scr:.1f} mm ({r_hole - r_scr:.1f} mm inside the holes, more than the"
         f" {(L['mount_d'] - 5) / 2:.2f} mm play of an M5 screw),",
         f"   scaled from the right edge it is r {r_scr_bounds[0]:.1f}-{r_scr_bounds[1]:.1f} mm, which includes the holes."
-        " Measure the platform's screw circle before using the holes.",
-        "3. Mounting: the thesis places the unit in the machine without tools and screws nothing to the platform; the"
-        " lower plate simply sits on it and the platform lifts it.",
+        " As built, the plate was screwed to the platform with 2 x M5 through these holes, so the platform has two",
+        "   tapped holes 180 deg apart on r ~60.9 mm; the photo cannot show which of its holes they are.",
+        "3. Mounting (as built): the upper plate rests on its rim without tools (thesis); the lower plate is screwed to the"
+        " build platform with 2 x M5 through its counterbored holes, and the platform lifts it.",
     ]
     txt = "\n".join(lines); print(txt)
     open(os.path.join(ROOT, "results", "platform_check.txt"), "w").write(txt + "\n")

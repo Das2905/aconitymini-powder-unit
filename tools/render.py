@@ -2,7 +2,7 @@
 
     uv run python tools/render.py
         -> docs/images/reva_render.png    rev. A (as built), cut at x = 0
-        -> docs/images/revb_render.png    rev. B (design, not built), cut at x = 0 through the lift axis
+        -> docs/images/revb_render.png    rev. B (design, not built), cut at x = 0
 
 Flat shading, two lights, dark lines where the surface turns sharply or a part ends; faces on the cut plane are
 drawn darker, like the hatched faces of a section. render_parts() is reused by tools/make_video.py.
@@ -19,7 +19,7 @@ sys.path.insert(0, ROOT)
 
 COL = dict(steel=(0.78, 0.79, 0.80), alu=(0.70, 0.74, 0.79), pla=(0.42, 0.55, 0.70), pla2=(0.55, 0.66, 0.78),
            dark=(0.25, 0.26, 0.28), bronze=(0.72, 0.55, 0.32), chip=(0.95, 0.94, 0.90), black=(0.15, 0.15, 0.16),
-           copper=(0.80, 0.45, 0.25))
+           copper=(0.80, 0.45, 0.25), steel2=(0.64, 0.66, 0.69), machine=(0.48, 0.50, 0.54))
 
 
 def tess(shape, tol=0.04):
@@ -118,10 +118,23 @@ def render_parts(parts, az=-130, el=25, size=(1280, 720), ss=2, cut_x=None, fit=
     return im.resize(size, Image.LANCZOS)
 
 
+def machine_parts(plate_bottom):
+    """simplified build platform + the 2 M5 screws under a lower plate whose underside is at z = plate_bottom."""
+    from build123d import Pos
+    from cad import params as P, revb as RB
+    out = {"platform": Pos(0, 0, plate_bottom) * RB.platform()}
+    for i, (x, y) in enumerate(P.LOWER["mount"]):
+        out[f"m5_{i + 1}"] = Pos(x, y, plate_bottom + P.LOWER["floor_t"] - P.LOWER["mount_cb_depth"]) * RB.m5()
+    return out
+
+
 def reva_parts(engage=None, cutx=0.0):
     from cad import plates, params as P
-    a = plates.assembly(engage if engage is not None else P.ENGAGE_MIN)
-    cols = dict(upper="steel", lower="pla", tray="pla2", tray_pin_1="dark", tray_pin_2="dark")
+    e = engage if engage is not None else P.ENGAGE_MIN
+    a = plates.assembly(e)
+    a.update(machine_parts(plates.lower_z(e)))
+    cols = dict(upper="steel", lower="pla", tray="pla2", tray_pin_1="dark", tray_pin_2="dark", platform="machine",
+                m5_1="dark", m5_2="dark")
     out = []
     for k, sh in a.items():
         if cutx is not None:
@@ -137,15 +150,14 @@ def revb_parts(e=None, cutx=0.0):
     from cad.params_revb import REVB
     a = RB.assembly(e if e is not None else REVB["engage_start"])
     def col(k):
-        if k in ("base", "lower"): return COL["alu"]
-        if k in ("motor", "encoder"): return COL["black"]
-        if k.startswith(("bushing", "nut")): return COL["bronze"]
+        if k == "lower": return COL["steel2"]
+        if k == "platform": return COL["machine"]
         if k == "chip": return COL["chip"]
         if k.startswith(("tray",)): return COL["pla2"]
-        if k.startswith(("adjuster", "lead_screw")): return COL["dark"]
+        if k.startswith(("adjuster", "m5_")): return COL["dark"]
         return COL["steel"]
     out = []
-    whole = ("motor", "encoder", "lead_screw")                   # bought parts are shown uncut
+    whole = ()
     for k, sh in a.items():
         if cutx is not None and k not in whole:
             sh = cut(sh, cutx)

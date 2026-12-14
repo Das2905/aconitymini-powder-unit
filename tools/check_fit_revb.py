@@ -1,4 +1,4 @@
-"""Rev. B fit check (CAD): pairwise interference over the dosing stroke, envelope in the build cylinder.
+"""Rev. B fit check (CAD): pairwise interference over the platform stroke, envelope in the build cylinder.
 
     uv run python tools/check_fit_revb.py   -> results/fit_check_revb.{txt,json}
 """
@@ -41,31 +41,36 @@ def main():
         res["positions"][f"{e:.2f}"] = c
         lines.append(f"  lower-plate engagement {e:5.2f} mm ({len(parts)} parts): " + ("no clashes" if not c else str(c)))
     s, se = revb.stack(e0), revb.stack(e1)
-    gap_top = -P.UPPER["deck_t"] - se["plate_top"]
-    floor_below_tube = -P.UPPER["tube_bottom"] - se["pocket_floor"]
-    screw_room = s["boss_bottom"] + B["nut_bore_depth"] - s["screw_top"]
-    screw_left = se["screw_top"] - se["boss_bottom"] if "screw_top" in se else 0
+    U = P.UPPER
+    gap_top = -U["deck_t"] - se["plate_top"]
+    floor_below_tube = -U["tube_bottom"] - se["pocket_floor"]
+    gap_block = -U["deck_t"] - B["seat_block_h"] - (se["plate_top"] - B["boss_trim"])
+    pin_bottom = -U["deck_t"] - U["pin_len"]
+    pin_room = pin_bottom - (se["plate_top"] - P.LOWER["pin_hole_depth"])
+    pin_in_start = pin_bottom - s["plate_top"]
     parts = revb.assembly(e0)
-    below = [n for n in parts if parts[n].bounding_box().min.Z < -P.UPPER["skirt_bottom"]]
+    unit = {n: v for n, v in parts.items() if n not in revb.MACHINE_PARTS}
     r_max = 0.0
-    for n in below:
-        for v in parts[n].vertices():
-            if v.Z < -P.UPPER["skirt_bottom"]:
-                r_max = max(r_max, math.hypot(v.X, v.Y))
-    depth = -min(parts[n].bounding_box().min.Z for n in parts)
+    for n, sh in unit.items():
+        if sh.bounding_box().min.Z < -U["skirt_bottom"]:
+            for v in sh.vertices():
+                if v.Z < -U["skirt_bottom"]:
+                    r_max = max(r_max, math.hypot(v.X, v.Y))
+    depth = -s["plate_bottom"]
     res.update(plate_top_to_deck_at_end=round(gap_top, 2), pocket_floor_below_tube_at_end=round(floor_below_tube, 2),
-               r_max_below_skirt=round(r_max, 2), bore_min=P.MACHINE["bore_min"], depth_below_deck=round(depth, 1),
-               screw_into_nut_bore_at_start=round(s["screw_top"] - s["boss_bottom"], 2),
-               nut_bore_depth=B["nut_bore_depth"])
-    lines += ["", f"  stroke {B['stroke']} mm: at the top end the lower-plate top is {gap_top:.2f} mm below the deck"
-              f" underside and the pocket floor {floor_below_tube:.2f} mm below the feeder-tube bottom",
-              f"  lead screw reaches {res['screw_into_nut_bore_at_start']} mm into the {B['nut_bore_depth']} mm bore above"
-              f" the nut at the bottom end ({screw_room:.2f} mm to spare); at the top end it is still {screw_left:.2f} mm past the"
-              " nut, so the nut stays fully engaged",
-              f"  widest point below the skirt: r {r_max:.2f} mm (build cylinder bore >= Ø{P.MACHINE['bore_min']}, r "
+               trimmed_bosses_to_seat_block_at_end=round(gap_block, 2), pin_end_to_hole_bottom_at_end=round(pin_room, 2),
+               pins_below_plate_top_at_start=round(-pin_in_start, 2),
+               r_max_below_skirt=round(r_max, 2), bore_min=P.MACHINE["bore_min"], depth_below_deck=round(depth, 1))
+    lines += ["", "  (the simplified build platform and the 2 M5 screws move with the lower plate and are in the check)",
+              f"  stroke {B['stroke']} mm: at the top end the lower-plate top is {gap_top:.2f} mm below the deck"
+              f" underside, the pocket floor {floor_below_tube:.2f} mm below the feeder-tube bottom and the trimmed pin"
+              f" bosses {gap_block:.2f} mm below the seat block",
+              f"  guide pins: {-pin_in_start:.2f} mm into the plate at the bottom end; {pin_room:.2f} mm above the hole"
+              " bottoms at the top end",
+              f"  widest point of the unit below the skirt: r {r_max:.2f} mm (build cylinder bore >= Ø{P.MACHINE['bore_min']}, r "
               f"{P.MACHINE['bore_min'] / 2:.2f}, ASSUMED)",
-              f"  depth below the deck top: {depth:.1f} mm (thesis: AconityMINI envelope 190 mm high; the platform must"
-              " be lowered out of the way, ASSUMED possible)"]
+              f"  lower-plate underside (= build-platform top) {depth:.1f} mm below the deck top at the bottom of the stroke"
+              f", {depth - B['stroke']:.1f} mm at the top (thesis: assembled height 39.042 mm)"]
     json.dump(res, open(os.path.join(ROOT, "results", "fit_check_revb.json"), "w"), indent=1)
     open(os.path.join(ROOT, "results", "fit_check_revb.txt"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))

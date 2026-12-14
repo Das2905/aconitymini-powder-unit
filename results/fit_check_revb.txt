@@ -1,10 +1,11 @@
 Rev. B fit check (CAD)
 
-  lower-plate engagement  6.00 mm (21 parts): no clashes
-  lower-plate engagement 12.75 mm (21 parts): no clashes
-  lower-plate engagement 19.50 mm (21 parts): no clashes
+  lower-plate engagement  6.00 mm (13 parts): no clashes
+  lower-plate engagement 12.62 mm (13 parts): no clashes
+  lower-plate engagement 19.25 mm (13 parts): no clashes
 
-  stroke 13.5 mm: at the top end the lower-plate top is 0.50 mm below the deck underside and the pocket floor 0.50 mm below the feeder-tube bottom
-  lead screw reaches 16.0 mm into the 18.0 mm bore above the nut at the bottom end (2.00 mm to spare); at the top end it is still 2.50 mm past the nut, so the nut stays fully engaged
-  widest point below the skirt: r 68.20 mm (build cylinder bore >= Ø140.6, r 70.30, ASSUMED)
-  depth below the deck top: 129.5 mm (thesis: AconityMINI envelope 190 mm high; the platform must be lowered out of the way, ASSUMED possible)
+  (the simplified build platform and the 2 M5 screws move with the lower plate and are in the check)
+  stroke 13.25 mm: at the top end the lower-plate top is 0.75 mm below the deck underside, the pocket floor 0.75 mm below the feeder-tube bottom and the trimmed pin bosses 1.25 mm below the seat block
+  guide pins: 5.98 mm into the plate at the bottom end; 0.52 mm above the hole bottoms at the top end
+  widest point of the unit below the skirt: r 68.20 mm (build cylinder bore >= Ø140.6, r 70.30, ASSUMED)
+  lower-plate underside (= build-platform top) 40.0 mm below the deck top at the bottom of the stroke, 26.8 mm at the top (thesis: assembled height 39.042 mm)

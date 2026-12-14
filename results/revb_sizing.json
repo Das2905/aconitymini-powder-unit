@@ -1,49 +1,21 @@
 {
  "assumed": {
-  "screw/nut friction": "mu 0.15 (steel screw, polymer anti-backlash nut)",
-  "bushing friction": "mu 0.2 (dry polymer plain bushings on ground steel rods); the side load comes from the plate weight acting off the screw axis (CAD centre of mass)",
-  "motor": "NEMA 17, 34 mm body, 1.0 A/phase, holding torque 0.28 N m, pull-out torque at 30 rpm 0.22 N m (typical datasheet values for this size; a part is to be picked against them)",
-  "encoder": "12-bit magnetic, 4096 counts/rev on the motor's rear shaft",
-  "driver": "16 microsteps",
-  "margin": "1.5 on the worst-case push force",
   "layer": "30-50 um (as phase 2)",
+  "full powder bed": "the platform normally carries a powder bed up to the full \u00d8140 x 190 mm build space (thesis envelope) at the 4.5 g/cm3 bulk density; its drive is taken to be sized for that",
+  "platform step": "the build platform can be stepped by 0.25 mm from a script (its minimum layer is 10 um, published machine data)",
+  "M5 screws": "2 x ISO 4762 M5 x 12, A2-70, into tapped holes in the platform (as built in rev. A); preload 2.5 kN each (hand-tight with a hex key)",
+  "temperature": "lower plate at the platform temperature (up to 200 C, user value from phase 2); upper plate cooler by dT between the plates",
   "chip": "Al2O3, 40 x 40 x 1.0 mm, flatness and thickness +-0.05"
  },
- "loads": {
+ "platform": {
+  "m_plate_g": 1176.4,
+  "m_pocket_powder_g": 75.8,
   "F_powder_typ": 0.94,
   "F_powder_max": 89.7,
-  "m_plate_g": 431.0,
-  "ecc_mm": 39.0,
-  "M_tilt_Nm": 0.165,
-  "m_powder_g": 75.8,
-  "F_weight": 5.27,
-  "F_bushings": 4.3,
-  "F_max": 99.3,
-  "F_design": 148.9
- },
- "screw": {
-  "lead_mm": 2.0,
-  "d2_mm": 7.0,
-  "lead_angle_deg": 5.2,
-  "friction_angle_deg": 8.83,
-  "efficiency": 0.364,
-  "self_locking": true,
-  "T_design_Nm": 0.13,
-  "T_typ_Nm": 0.0092,
-  "buckling_N": 20121,
-  "buckling_margin": 135
- },
- "motor": {
-  "T_pullout_Nm": 0.22,
-  "T_hold_Nm": 0.28,
-  "margin": 1.69,
-  "rpm_at_dose_speed": 30.0,
-  "current_for_design_pct": 59
- },
- "resolution": {
-  "um_per_microstep": 0.625,
-  "um_per_count": 0.488,
-  "mg_per_count": 1.85
+  "F_up_max": 102.0,
+  "full_bed_g": 13162,
+  "F_full_bed": 129,
+  "ratio": 0.79
  },
  "dosing": {
   "step_mm": 0.25,
@@ -56,9 +28,26 @@
    2.63,
    1.58
   ],
-  "doses_per_fill": 54,
-  "g_per_fill": 51.1,
-  "time_per_dose_s": 0.25
+  "g_per_10um": 0.038,
+  "doses_per_fill": 53,
+  "g_per_fill": 50.2,
+  "stroke_mm": 13.25,
+  "revA_step_mm": 1.0,
+  "revA_g_per_step": 3.79
+ },
+ "thermal": {
+  "alpha_316L": 16.5,
+  "tube_gap_min_mm": 0.081,
+  "dT_tube_K": 160,
+  "slot_play_mm": 0.2,
+  "r_pin_mm": 60.0,
+  "dT_slot_K": 202,
+  "skirt_gap_mm": 0.5,
+  "dT_skirt_K": 444
+ },
+ "screws": {
+  "preload_N": 2500,
+  "slip_N": 750
  },
  "carrier": {
   "pitch_mm": 0.35,
@@ -74,19 +63,20 @@
  "envelope": {
   "positions": {
    "6.00": [],
-   "12.75": [],
-   "19.50": []
+   "12.62": [],
+   "19.25": []
   },
   "stroke": [
    6.0,
-   19.5
+   19.25
   ],
-  "plate_top_to_deck_at_end": 0.5,
-  "pocket_floor_below_tube_at_end": 0.5,
+  "plate_top_to_deck_at_end": 0.75,
+  "pocket_floor_below_tube_at_end": 0.75,
+  "trimmed_bosses_to_seat_block_at_end": 1.25,
+  "pin_end_to_hole_bottom_at_end": 0.52,
+  "pins_below_plate_top_at_start": 5.98,
   "r_max_below_skirt": 68.2,
   "bore_min": 140.6,
-  "depth_below_deck": 129.5,
-  "screw_into_nut_bore_at_start": 16.0,
-  "nut_bore_depth": 18.0
+  "depth_below_deck": 40.0
  }
 }

@@ -1,34 +1,34 @@
 Rev. B sizing (Calc)
 
 ASSUMED
-  screw/nut friction: mu 0.15 (steel screw, polymer anti-backlash nut)
-  bushing friction: mu 0.2 (dry polymer plain bushings on ground steel rods); the side load comes from the plate weight acting off the screw axis (CAD centre of mass)
-  motor: NEMA 17, 34 mm body, 1.0 A/phase, holding torque 0.28 N m, pull-out torque at 30 rpm 0.22 N m (typical datasheet values for this size; a part is to be picked against them)
-  encoder: 12-bit magnetic, 4096 counts/rev on the motor's rear shaft
-  driver: 16 microsteps
-  margin: 1.5 on the worst-case push force
   layer: 30-50 um (as phase 2)
+  full powder bed: the platform normally carries a powder bed up to the full Ø140 x 190 mm build space (thesis envelope) at the 4.5 g/cm3 bulk density; its drive is taken to be sized for that
+  platform step: the build platform can be stepped by 0.25 mm from a script (its minimum layer is 10 um, published machine data)
+  M5 screws: 2 x ISO 4762 M5 x 12, A2-70, into tapped holes in the platform (as built in rev. A); preload 2.5 kN each (hand-tight with a hex key)
+  temperature: lower plate at the platform temperature (up to 200 C, user value from phase 2); upper plate cooler by dT between the plates
   chip: Al2O3, 40 x 40 x 1.0 mm, flatness and thickness +-0.05
 
-Loads on the lift axis (it raises the whole lower plate, as the manual 1 mm steps did in rev. A)
+Load on the build platform (it lifts the lower plate, as in rev. A; no extra actuator)
   powder push force 0.94 N (active, mu 0.4) to 89.7 N (passive, mu 0.5): phase 2
-  lower plate 431.0 g (6061) + full pocket of powder 75.8 g + nut/bushings -> 5.27 N
-  the plate's centre of mass is 39.0 mm off the screw -> 0.165 N m on the bushings -> friction 4.3 N (incl. 1 N for fit and dirt)
-  worst case 99.3 N; design force x1.5 = 148.9 N
+  lower plate 1176.4 g (316L) + full pocket of powder 75.8 g -> worst case 102.0 N
+  for scale: a full Ø140 x 190 mm powder bed is 13162 g = 129 N on the same platform; rev. B asks for 0.79 of that
 
-Lead screw Tr8 x 2: lead angle 5.2 deg < friction angle 8.83 deg -> self-locking (True): the plate holds its position with the motor off
-  efficiency 0.364; torque 0.13 N m at the design force, 0.0092 N m typical
-  buckling (fixed-free, 40 mm free): 20121 N, 135x the design force
+Dosing by platform steps: 0.25 mm per dose -> 0.947 g; one layer needs 0.36-0.6 g (30-50 um) -> dose factor 1.58-2.63
+  rev. A: 1 mm steps by hand = 3.79 g (dose factor 6.3-10.5)
+  finest step the platform allows (10 um): 0.038 g
+  stroke 13.25 mm -> 53 doses (50.2 g) per fill
 
-Motor NEMA 17 / 34 mm: pull-out 0.22 N m at 30 rpm -> margin 1.69 at the design force; 59 % of full torque is needed in the worst case
-  resolution: 0.625 um per microstep, encoder 0.488 um per count = 1.85 mg of powder
+Thermal (316L, alpha 16.5e-6/K): lower plate hotter than the upper plate by dT
+  feeder tube in the pocket: the pocket's inner wall (r 30.75 mm) moves towards the tube; the 0.081 mm worst-case cold gap (phase 2, machined) closes at dT 160 K
+  guide pins: radial slots give +-0.2 mm, enough up to dT 202 K at r 60.0 mm (round 5 E9 holes on 5 h6 pins, 0.02 mm minimum clearance, would bind at about 20 K)
+  skirt over the lower plate: 0.5 mm radial gap closes at dT 444 K
+  -> let the unit soak at temperature before dosing; keep dT below the tube limit (to check on the machine)
 
-Dosing: 0.25 mm per dose -> 0.947 g; one layer needs 0.36-0.6 g (30-50 um) -> dose factor 1.58-2.63 (rev. A, 1 mm: 6.3-10.5)
-  54 doses (51.1 g) per fill; 0.25 s per dose at 1 mm/s
+M5 screws: the powder force pushes the plate onto the platform, so it does not pull on the screws; a preload of 2500 N each holds 750 N sideways by friction
 
 Chip carrier on three M4 x 0.35 screws (46 x 46 mm triangle)
   height: 9.7 um per 10 deg of screw turn; free travel 2.475 mm below the nominal setting
   tilt: up to 2.7 deg about either axis (high edge at the nominal height, the low edge of the carrier clear of the seat floor); 43.6 arcsec per 10 deg of screw turn
   set on the bench with a dial gauge across deck and chip: chip top 0-50 um below the deck (phase 2 stack-up: a fixed recess cannot hold this)
 
-Envelope (CAD): 129.5 mm below the deck, r 68.2 mm below the skirt, no clashes over the stroke
+Envelope (CAD): no clashes over the stroke; r 68.2 mm below the skirt; the platform top is 40.0 mm below the deck at the start

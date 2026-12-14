@@ -2,7 +2,7 @@
 
 The AconityMINI is a small metal printer that works by laser powder bed fusion (PBF-LB/M). Its standard powder feed spreads powder over the whole Ø140 mm build platform. That is fine for normal builds. It wastes powder when you only want a thin layer on a small ceramic chip, and the powder costs a lot (copper, active brazing alloys).
 
-For my project thesis (May 2025) I designed, 3D printed and tested a two-plate unit that sits in the build cylinder. After the thesis I checked the design with calculations, FEA and a DEM simulation of the spreading. Then I designed a rev. B in which a motor lifts the lower plate.
+For my project thesis (May 2025) I designed, 3D printed and tested a two-plate unit that sits in the build cylinder. After the thesis I checked the design with calculations, FEA and a DEM simulation of the spreading. Then I designed a rev. B in metal that works the same way.
 
 ![DEM of the powder spreading over the unit](docs/images/demo.gif)
 
@@ -11,7 +11,7 @@ A short video of the whole project is attached to the [latest release](../../rel
 The rev. A unit:
 
 - The **upper plate** rests on the cylinder edge. It holds the ceramic chip in a recess, flush with the spreading surface.
-- The **lower plate** is placed on the build platform, with no screws, and rises with it. Each 1 mm step of the platform pushes about 3.8 g of powder up a feeder channel in front of the recoater blade.
+- The **lower plate** is screwed to the build platform (2 × M5) and rises with it. Each 1 mm step of the platform pushes about 3.8 g of powder up a feeder channel in front of the recoater blade.
 - An overflow box with a removable tray catches the powder the blade carries past the chip.
 
 ![Upper plate in the AconityMINI](docs/images/upper_plate_in_machine.jpg)
@@ -49,7 +49,7 @@ Section through the feeder (right), the substrate recess (centre) and the overfl
 | part | | mass PLA (Calc) |
 |---|---|---|
 | PA-110 upper plate | spreading deck, chip recess, feeder tube, overflow box, guide pins | 111.3 g |
-| PA-120 lower plate | powder pocket with detents, pin holes; sits on the build platform | 183.5 g |
+| PA-120 lower plate | powder pocket with detents, pin holes; screwed to the build platform with 2 × M5 | 183.5 g |
 | PA-130 overflow tray + 2× PA-131 pins | catches the overflow powder | 4.5 g |
 | PA-140 feeder plug | fits the feeder channel | 15.1 g |
 
@@ -67,7 +67,7 @@ Full list: [docs/bom.md](docs/bom.md). Drawings (one PDF per part plus the assem
 | interference, 5 parts / 10 pairs at the start position | no clashes | Calc |
 | stroke sweep 0–22 mm in 0.25 mm steps | free 6.00–19.75 mm; the detent snap zone is 2.25–5.75 mm | Calc |
 | depth below the rim seat at the start | 39.042 mm, same as the thesis drawing | Calc |
-| lower plate on the AconityMINI build platform (measured on the photo) | Ø136.4 on the Ø140 platform leaves 1.8 mm all round and covers all 12 screw heads and the cross-shaped plate. The platform's 8 outer screws sit on a circle of r ≈ 57 mm (±3 mm from the photo) | Calc |
+| lower plate on the AconityMINI build platform (measured on the photo) | Ø136.4 on the Ø140 platform leaves 1.8 mm all round and covers all 12 screw heads and the cross-shaped plate. The platform's 8 outer screws sit on a circle of r ≈ 57 mm (±3 mm from the photo); the photo cannot show which holes took my M5 screws | Calc |
 
 Reports: [results/cad_vs_original.txt](results/cad_vs_original.txt), [results/fit_check.txt](results/fit_check.txt), [results/platform_check.txt](results/platform_check.txt).
 
@@ -76,7 +76,7 @@ Reports: [results/cad_vs_original.txt](results/cad_vs_original.txt), [results/fi
 ### Assumptions (not documented in the thesis)
 
 - The build-cylinder bore is at least Ø140.6 mm, because the prototype's skirt fitted.
-- The lower plate has two counterbored Ø5.85 holes in my CAD. They were not used: the plate was placed on the platform. Whether they match the platform's screw circle cannot be settled from the photo (see the platform check).
+- The length of the two M5 screws that held the lower plate to the platform was not recorded.
 - The tray floor is 1.5 mm, the same as its walls.
 - The use of the feeder plug (PA-140) is not described in the thesis.
 
@@ -97,7 +97,7 @@ After the thesis I went back over the design with numbers ([tools/analysis.py](t
 
 I also measured the powder fan on the photo of my test ([tools/photo_fan.py](tools/photo_fan.py), scale from the 41.1 mm feeder slot, ±5 %). It is 29 mm wide plus 0.61 mm for every mm of travel (a half-angle of 16.9°). It is 67 mm wide at the overflow and 92.6 mm long (Test). This is what the DEM below is compared with.
 
-These numbers shaped rev. B: smaller doses, a drive sized for the top of the force band, a metal plate and an adjustable chip seat.
+These numbers shaped rev. B: smaller platform steps, metal plates, machined guide pins and an adjustable chip seat.
 
 ## DEM simulation of the spreading
 
@@ -127,45 +127,47 @@ Both the model and the test say the powder goes to the deck and the overflow, no
 
 ![DEM vs Test](results/dem_vs_test.png)
 
-## Rev. B: a motorised lower plate (design, not built)
+## Rev. B: the same principle in metal (design, not built)
 
 ![Rev. B, cut at x = 0](docs/images/revb_render.png)
 
-In rev. A the whole lower plate moves up and pushes the powder in its pocket into the feeder. The build platform does the lifting, in 1 mm steps set by hand. In my thesis I listed a motorised vertical actuator with encoder feedback for the lower plate as future work. Rev. B is that design. It keeps the concept and the powder path I tested (lower plate with pocket and catch dish, feeder channel, short 25 mm tube, overflow and tray) and gives the lower plate its own axis:
+Rev. B keeps the working principle I built and tested, with no extra actuator:
 
-- The whole lower plate (the rev. A plate, now in 6061) rides on three Ø6 guide rods with plain bushings. These replace the printed pins and detents.
-- The axis hangs from the upper plate, so the dose no longer depends on where the build platform is.
-- A NEMA 17 stepper on a base disc at the bottom of the rods drives a Tr8 × 2 lead screw. The screw sits right under the pocket, in line with the powder force. An anti-backlash nut sits in a boss under the plate, and a 12-bit encoder is on the motor's rear shaft.
-- A chip carrier on three M4 × 0.35 grub screws lets me set the chip height and tilt on the bench instead of trusting a recess.
+1. The upper plate stays still on its rim. Its deck is the spreading surface.
+2. The lower plate is screwed to the AconityMINI build platform and moves up and down with it.
+3. Each upward step pushes powder from the lower plate's pocket up the feeder channel onto the deck.
+4. The recoater spreads it into an even layer.
+
+What changes from rev. A:
+
+- Both plates are 316L, so the unit can stay in the chamber for preheated runs and both plates grow alike.
+- The platform steps are scripted in 0.25 mm doses instead of 1 mm steps set by hand.
+- The guide pins are machined (Ø5 h6, centre Ø7 h6). The centre pin locates the lower plate. The four outer holes are short radial slots, because the lower plate sits on the hot platform and grows more than the upper plate; round holes would bind.
+- The detents are gone: rigid metal cannot snap over them, and the screwed-on plate needs nothing to hold its height.
+- A chip carrier on three M4 × 0.35 grub screws replaces the fixed 1.0 mm recess, so I can set the chip height and tilt on the bench.
 
 | check | result | label |
 |---|---|---|
-| fit | no clashes at the bottom, middle and top of the 13.5 mm stroke; at the top the pocket floor is 0.5 mm below the tube; 129.5 mm deep, widest point r 68.2 mm inside the Ø140.6 bore | Calc (CAD) |
-| load | powder push up to 89.7 N + plate 431 g + powder 76 g + bushing friction 4.3 N (the plate's centre of mass is 39 mm off the screw) = 99.3 N worst case; axis designed for 148.9 N (×1.5) | Calc |
-| lead screw | self-locking (lead angle 5.2° < friction angle 8.8°), so the plate holds with the motor off; buckling load 135× the design force | Calc |
-| motor | pull-out torque margin 1.69 at 30 rpm | Calc (ASSUMED datasheet values) |
-| dose | 0.25 mm = 0.95 g, which is 1.6–2.6× a 30–50 µm layer (rev. A: 6.3–10.5×); 54 doses per fill | Calc |
-| resolution | 0.49 µm of plate travel per encoder count = 1.85 mg of powder | Calc |
+| fit | no clashes at the bottom, middle and top of the 13.25 mm stroke, with the platform and the M5 screws in the check; at the top, the pins stop 0.52 mm above their hole bottoms and the pocket floor is 0.75 mm below the tube | Calc (CAD) |
+| platform load | powder push up to 89.7 N + 316L plate 1176 g + powder 76 g = 102 N worst case; a full Ø140 × 190 mm powder bed is 129 N on the same platform | Calc |
+| dose | 0.25 mm = 0.95 g, which is 1.6–2.6× a 30–50 µm layer (rev. A: 6.3–10.5×); 53 doses per fill | Calc |
+| heat | the feeder-tube gap closes if the lower plate is 160 K hotter than the upper plate; the slots allow 202 K | Calc |
+| M5 screws | the powder force pushes the plate onto the platform, so it does not pull on the screws | Calc |
 | chip carrier | 9.7 µm of height per 10° turn of a grub screw; tilt up to 2.7° | Calc |
-| closed vs open loop | at 25 % motor current with jams on 5 % of the doses (20–90 N, ASSUMED): open loop stalled 11 times and lost 2.75 mm of travel without noticing; closed loop saw every stall, raised the current and lost nothing, at 0.47 W instead of 5.6 W at full current | Sim |
 
-![Dosing control simulation](results/dosing_control.png)
-
-Drawings (assembly and four parts): [docs/drawings/revb/revb_drawings.pdf](docs/drawings/revb/revb_drawings.pdf). BOM: [docs/bom_revb.md](docs/bom_revb.md). Reports: [results/revb_sizing.txt](results/revb_sizing.txt), [results/fit_check_revb.txt](results/fit_check_revb.txt).
+Drawings (assembly and three parts): [docs/drawings/revb/revb_drawings.pdf](docs/drawings/revb/revb_drawings.pdf). BOM: [docs/bom_revb.md](docs/bom_revb.md). Reports: [results/revb_sizing.txt](results/revb_sizing.txt), [results/fit_check_revb.txt](results/fit_check_revb.txt).
 
 Still open, to be checked on the machine (ASSUMED for now):
 
-- a cable feedthrough into the chamber;
-- room for the 129.5 mm deep axis with the platform lowered;
-- motor temperature with the platform at 200 °C. Steppers are usually rated for about 80 °C on the case, so preheated runs need a heat shield or a longer drive.
-
-A cheaper route without new hardware is to keep rev. A and script finer platform steps (0.2–0.3 mm).
+- that the build platform can be stepped by 0.25 mm from a script;
+- that its drive takes the 102 N worst case (it is sized for powder beds, but I have no rating);
+- how far apart the two plates' temperatures get during preheat (let the unit soak before dosing).
 
 ## Next steps
 
 - Repeat the loss test like-for-like: the same powder mass and feed step for both systems, the container weighed on its own, at least three runs each.
 - Measure the layer on the chip (thickness and coverage), not only the loss.
-- Build rev. B (upper plate in 316L, lower plate in 6061) and weigh the dose per step against the 0.95 g Calc.
+- Build rev. B in 316L and weigh the dose per 0.25 mm platform step against the 0.95 g Calc.
 
 ## Repo layout
 
@@ -173,7 +175,7 @@ A cheaper route without new hardware is to keep rev. A and script finer platform
 cad/params.py            every rev. A dimension, with its source (STEP / DWG / THESIS / ASSUMED)
 cad/plates.py            rev. A scripted CAD (build123d)
 cad/build.py             -> cad/step/*.step, cad/stl/*.stl, cad/mass_properties.json
-cad/params_revb.py       rev. B dimensions and the bought parts
+cad/params_revb.py       rev. B dimensions
 cad/revb.py              rev. B scripted CAD, assembly at any stroke position
 original/                my thesis STEP files, unchanged
 tools/compare_original.py    scripted CAD vs the thesis STEP
@@ -188,8 +190,7 @@ tools/photo_fan.py       powder fan measured on the test photo -> results/fan_ph
 sim/dem_spread.py        DEM of the spreading (numba) -> results/dem/<case>.json
 tools/dem_report.py      DEM vs Test -> results/dem_vs_test.*, results/dem_topview.png
 tools/check_fit_revb.py  rev. B fit check -> results/fit_check_revb.*
-tools/revb_sizing.py     rev. B axis sizing -> results/revb_sizing.*
-sim/dosing_control.py    open vs closed loop dosing -> results/dosing_control.*
+tools/revb_sizing.py     rev. B platform load, dose, heat, screws, carrier -> results/revb_sizing.*
 tools/drawings_revb.py   rev. B drawings -> docs/drawings/revb/*.pdf
 tools/render.py          shaded cut-away renders -> docs/images/rev*_render.png
 tools/make_video.py      demo video and README GIF
@@ -214,7 +215,6 @@ uv run python sim/dem_spread.py --mur 0.1 --bond 3 --strokes 12 --tag mur0.1_bo3
 uv run python tools/dem_report.py
 uv run python tools/check_fit_revb.py
 uv run python tools/revb_sizing.py
-uv run python sim/dosing_control.py
 uv run python tools/drawings_revb.py
 uv run python tools/render.py
 uv run python tools/make_video.py
@@ -227,5 +227,5 @@ uv run python tools/make_video.py
 | rev. A as built | scripted CAD, drawings, BOM, fit check, thesis test data | done |
 | calculations and FEA | dosing, push force, PLA vs 316L under the recoater, 200 °C preheat, stack-ups | done |
 | DEM | powder spreading over the unit, compared with the test photo and the weighed loss | done |
-| rev. B | motorised lower plate (lead screw + encoder, 3 guide rods), adjustable chip carrier: CAD, sizing, control sim, drawings, BOM | designed, not built |
+| rev. B | same principle in 316L (lower plate screwed to the platform), pins in radial slots, adjustable chip carrier: CAD, sizing, drawings, BOM | designed, not built |
 | write-up | README, renders, demo video | done |

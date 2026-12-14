@@ -1,11 +1,11 @@
 """Scripted CAD (build123d) of rev. B, built from cad/params.py and cad/params_revb.py.
 
-    upper()    PB-110 upper plate: rev. A rim, deck, skirt, feeder tube and overflow; carrier seat; rod holes
-    lower()    PB-120 lower plate: the rev. A plate (dish, pocket), moves up as a whole on three rods; nut boss
-    base()     PB-130 base: disc at the bottom of the rods, carries the motor under the pocket
-    rod()      PB-131 guide rod, Ø6
+    upper()    PB-110 upper plate (fixed): rev. A rim, deck, skirt, feeder tube, overflow and guide pins; carrier seat
+    lower()    PB-120 lower plate: the rev. A plate (dish, pocket, pin bosses, 2 counterbored M5 holes), no detents;
+               screwed to the AconityMINI build platform and moved by it
     carrier()  PB-150 chip carrier on three fine-thread screws
-    bought()   motor, encoder, lead screw, nut, bushings, grub screws: simple solids for the fit check and drawings
+    bought()   M5 screws, grub screws: simple solids for the fit check and drawings
+    platform() simplified AconityMINI build platform (not part of the unit; fit check and pictures)
     assembly(e)  everything in the upper-plate frame with the lower plate at engagement e (its top above the tube bottom)
 """
 import math
@@ -31,17 +31,18 @@ def plate_top(e):
 
 
 def stack(e=B["engage_start"]):
-    """z of the moving and fixed levels for a lower-plate engagement e."""
+    """z of the moving levels for a lower-plate engagement e."""
     top = plate_top(e)
     bottom = top - L["h"]
-    boss_bot = bottom - B["nut_boss_h"]
-    z0 = plate_top(B["engage_start"]) - L["h"] - B["nut_boss_h"]          # nut-boss bottom at the start
-    base_top = z0 - B["nut_l"] - B["base_gap"]
-    base_bot = base_top - B["base_t"]
-    screw_top = z0 + B["stroke"] + B["screw_top_margin"]
-    return dict(plate_top=top, pocket_floor=top - L["pocket_depth"], plate_bottom=bottom, boss_bottom=boss_bot,
-                nut_bottom=boss_bot - B["nut_l"], base_top=base_top, base_bottom=base_bot, motor_bottom=base_bot - B["motor_l"],
-                encoder_bottom=base_bot - B["motor_l"] - B["encoder_h"], screw_top=screw_top)
+    return dict(plate_top=top, pocket_floor=top - L["pocket_depth"], plate_bottom=bottom,
+                platform_bottom=bottom - B["platform_t"])
+
+
+def _trimmed_pins():
+    """guide pins whose lower-plate boss lies under the seat block: (x, y, boss_d)."""
+    a = B["seat_block"] / 2 + 0.5
+    pins = [(x, y, L["pin_boss_d"]) for x, y in U["pins"]] + [(0.0, 0.0, L["pin_c_boss_d"])]
+    return [(x, y, d) for x, y, d in pins if abs(x) - d / 2 < a and abs(y) - d / 2 < a]
 
 
 # ------------------------------------------------------------------ parts
@@ -54,6 +55,9 @@ def upper():
     oy = U["ovf_y"]
     body += Pos(0, FY, -d) * Box(*U["feed_out"], U["tube_bottom"] - d, align=MAX)
     body += Pos(0, oy, -d) * Box(*U["ovf_out"], U["ovf_bottom"] - d, align=MAX)
+    for x, y in U["pins"]:                                                                 # rev. A guide pins, machined
+        body += Pos(x, y, -d) * Cylinder(B["pin_d"] / 2, U["pin_len"], align=MAX)
+    body += Pos(0, 0, -d) * Cylinder(B["pin_c_d"] / 2, U["pin_len"], align=MAX)
     body += Pos(0, 0, -d) * Box(B["seat_block"], B["seat_block"], B["seat_block_h"], align=MAX)
     body -= Box(B["seat"], B["seat"], B["seat_depth"], align=MAX)                          # carrier seat
     body -= Pos(0, FY, 1) * Box(*U["feed_in"], U["tube_bottom"] + 2, align=MAX)
@@ -62,55 +66,50 @@ def upper():
                   Plane.XY.offset(zb - 0.01) * Pos(0, FY) * Rectangle(fx + 2 * U["flare_w"], fyy + 2 * U["flare_w"])])
     body -= Pos(0, oy, 1) * Box(*U["ovf_in"], U["ovf_bottom"] + 2, align=MAX)
     body -= Pos(0, oy, -U["ovf_hole_z"]) * Rot(0, 90, 0) * Cylinder(U["ovf_hole_d"] / 2, U["ovf_out"][0] + 4)
-    for x, y in B["rod_xy"]:                                                               # M4 tapped, blind from below
-        body -= Pos(x, y, -d) * Cylinder(B["rod_tap_d"] / 2, B["rod_tap_depth"], align=MIN)
     for x, y in B["spring_xy"]:                                                            # carrier hold-down screws
         body -= Pos(x, y, -B["seat_depth"] + 0.5) * Cylinder(B["spring_hole_d"] / 2, B["seat_block_h"] + 2, align=MAX)
     return body
 
 
 def lower():
-    """The rev. A lower plate (outline, dish, pocket and its wall) with the rev. A pins, detents and holes replaced by
-    three bushed rod bosses and a nut boss under the pocket. Origin: centre of the underside, as rev. A."""
+    """The rev. A lower plate without the detent bumps; pin bosses under the seat block trimmed by boss_trim.
+    Origin: centre of the underside, as rev. A."""
     h, f = L["h"], L["floor_t"]
     body = Cylinder(L["d"] / 2, h, align=MIN)
     body -= Pos(0, 0, f) * Cylinder(L["dish_d"] / 2, h - f + 1, align=MIN)                 # catch dish
     body += Pos(0, FY, f) * Box(*L["boss"], h - f, align=MIN)                               # wall round the pocket
-    for x, y in B["rod_xy"]:
-        body += Pos(x, y, f) * Cylinder(B["rod_boss_d"] / 2, h - f, align=MIN)
-    body += Pos(0, FY, 0) * Cylinder(B["nut_boss_d"] / 2, B["nut_boss_h"], align=MAX)      # nut boss below
-    body &= Cylinder(L["d"] / 2, h + B["nut_boss_h"] + 2, align=MIN).moved(Pos(0, 0, -B["nut_boss_h"] - 1))
+    holes = [(x, y, L["pin_boss_d"]) for x, y in U["pins"]] + [(0, 0, L["pin_c_boss_d"])]
+    for x, y, bd in holes:
+        body += Pos(x, y, f) * Cylinder(bd / 2, h - f, align=MIN)
+    for x, y, bd in _trimmed_pins():
+        body -= Pos(x, y, h - B["boss_trim"]) * Cylinder(bd / 2 + 0.1, B["boss_trim"] + 1, align=MIN)
     body -= Pos(0, FY, h - L["pocket_depth"]) * Box(*L["pocket"], L["pocket_depth"] + 1, align=MIN)
-    for x, y in B["rod_xy"]:
-        body -= Pos(x, y, -1) * Cylinder(B["bush_d"] / 2, h + 2, align=MIN)                 # bushing bores, through
-    body -= Pos(0, FY, -B["nut_boss_h"] - 1) * Cylinder(B["nut_bore_d"] / 2, B["nut_bore_depth"] + 1, align=MIN)
-    for k in range(4):                                                                       # M3 for the nut flange
-        a_ = math.radians(45 + 90 * k)
-        body -= Pos(B["nut_pcd"] / 2 * math.cos(a_), FY + B["nut_pcd"] / 2 * math.sin(a_), -B["nut_boss_h"] - 1) * \
-            Cylinder(1.25, 9.0, align=MIN)
+    z0, dz = h - L["pin_hole_depth"], L["pin_hole_depth"] + 1
+    body -= Pos(0, 0, z0) * Cylinder(B["pin_c_hole_d"] / 2, dz, align=MIN)                 # centre pin: locates
+    w, ex = B["pin_hole_d"], B["slot_extra"]
+    for x, y in U["pins"]:                                                                   # outer pins: radial slots
+        ang = math.degrees(math.atan2(y, x)); r = math.hypot(x, y)
+        slot = Box(ex, w, dz, align=MIN) + Pos(-ex / 2, 0, 0) * Cylinder(w / 2, dz, align=MIN) \
+            + Pos(ex / 2, 0, 0) * Cylinder(w / 2, dz, align=MIN)
+        body -= Rot(0, 0, ang) * Pos(r, 0, z0) * slot
+    for x, y in L["mount"]:                                                                  # 2 x M5 to the platform
+        body -= Pos(x, y, -1) * Cylinder(L["mount_d"] / 2, f + 2, align=MIN)
+        body -= Pos(x, y, f - L["mount_cb_depth"]) * Cylinder(L["mount_cb_d"] / 2, L["mount_cb_depth"] + 1, align=MIN)
     return body
 
 
-def base():
-    """Origin: centre of the base top face, on the plate axis (0, 0)."""
-    bt = B["base_t"]
-    body = Cylinder(B["base_r"], bt, align=MAX)
-    body -= Pos(0, FY, 1) * Cylinder(B["motor_pilot_d"] / 2 + 0.2, bt + 2, align=MAX)
-    for sx in (1, -1):
-        for sy in (1, -1):
-            body -= Pos(sx * B["motor_holes"] / 2, FY + sy * B["motor_holes"] / 2, 1) * Cylinder(1.7, bt + 2, align=MAX)
-    for x, y in B["rod_xy"]:
-        body -= Pos(x, y, 1) * Cylinder(4.5 / 2, bt + 2, align=MAX)                               # M4 clearance
-    for a_ in (210, 330):                                                                    # lightening windows
-        c = Pos(30 * math.cos(math.radians(a_)), 30 * math.sin(math.radians(a_)), 1)
-        body -= c * Cylinder(15.0, bt + 2, align=MAX)
+def platform():
+    """Simplified AconityMINI build platform: Ø140 disc with two M5 holes under the lower plate's holes.
+    Origin: centre of its top face. Thickness ASSUMED; for the fit check and pictures only."""
+    body = Cylinder(B["platform_d"] / 2, B["platform_t"], align=MAX)
+    for x, y in L["mount"]:
+        body -= Pos(x, y, 1) * Cylinder(2.55, B["platform_t"] + 2, align=MAX)
     return body
 
 
-def rod(length=None):
-    s = stack()
-    L = length or (-U["deck_t"] - s["base_top"])          # deck underside to base top; M4 ends
-    return Cylinder(B["rod_d"] / 2, L, align=MAX)
+def m5():
+    """ISO 4762 M5 cap screw, simplified. Origin: under the head, on the axis; shank along -z."""
+    return Cylinder(B["m5_head_d"] / 2, B["m5_head_h"], align=MIN) + Cylinder(2.5, B["m5_len"], align=MAX)
 
 
 def carrier():
@@ -135,19 +134,10 @@ def carrier_z():
 
 
 def bought(e=B["engage_start"]):
-    s = stack(e); s0 = stack()
-    m = B["motor"]
-    out = {
-        "motor": Pos(0, FY, s0["base_bottom"]) * Box(m, m, B["motor_l"], align=MAX),
-        "encoder": Pos(0, FY, s0["motor_bottom"]) * Cylinder(14.0, B["encoder_h"], align=MAX),
-        "lead_screw": Pos(0, FY, s0["base_bottom"]) * Cylinder(B["screw_d"] / 2, s0["screw_top"] - s0["base_bottom"], align=MIN),
-        "nut": Pos(0, FY, s["boss_bottom"]) * (Cylinder(B["nut_flange_d"] / 2, B["nut_flange_t"], align=MAX)
-                                                + Cylinder(B["nut_d"] / 2, B["nut_l"], align=MAX)
-                                                - Cylinder(B["screw_d"] / 2 + 0.05, B["nut_l"] + 1, align=MAX)),
-    }
-    for i, (x, y) in enumerate(B["rod_xy"]):
-        out[f"bushing_{i + 1}"] = Pos(x, y, s["plate_top"] - 0.5) * (Cylinder(B["bush_d"] / 2, B["bush_len"], align=MAX)
-                                                                     - Cylinder(B["rod_d"] / 2 + 0.01, B["bush_len"], align=MAX))
+    s = stack(e)
+    out = {}
+    for i, (x, y) in enumerate(L["mount"]):
+        out[f"m5_{i + 1}"] = Pos(x, y, s["plate_bottom"] + L["floor_t"] - L["mount_cb_depth"]) * m5()
     cz = carrier_z()
     for i, (x, y) in enumerate(B["adjusters"]):
         top = cz - 0.3                                       # grub screw 0.3 below the carrier top, tip on the seat floor
@@ -155,15 +145,15 @@ def bought(e=B["engage_start"]):
     return out
 
 
-MOVING = ("lower", "nut", "bushing_1", "bushing_2", "bushing_3")   # parts that ride up with the lower plate
+MOVING = ("lower", "platform", "m5_1", "m5_2")   # parts that move with the build platform
+MACHINE_PARTS = ("platform",)                    # not part of the unit
 
 
 def assembly(e=B["engage_start"]):
-    s = stack(e); s0 = stack()
-    parts = {"upper": upper(), "lower": Pos(0, 0, s["plate_bottom"]) * lower(), "base": Pos(0, 0, s0["base_top"]) * base(),
+    s = stack(e)
+    parts = {"upper": upper(), "lower": Pos(0, 0, s["plate_bottom"]) * lower(),
+             "platform": Pos(0, 0, s["plate_bottom"]) * platform(),
              "carrier": Pos(0, 0, carrier_z()) * carrier(), "chip": Pos(0, 0, -B["chip_top_set"]) * chip()}
-    for i, (x, y) in enumerate(B["rod_xy"]):
-        parts[f"rod_{i + 1}"] = Pos(x, y, -U["deck_t"]) * rod()
     parts.update(bought(e))
     from cad import plates                                   # the rev. A overflow tray and its pins are reused
     a = plates.assembly()
@@ -174,7 +164,8 @@ def assembly(e=B["engage_start"]):
 if __name__ == "__main__":
     s = stack()
     print({k: round(v, 2) for k, v in s.items()})
-    for n, f in (("upper", upper), ("lower", lower), ("base", base), ("rod", rod), ("carrier", carrier)):
+    print("trimmed bosses:", _trimmed_pins())
+    for n, f in (("upper", upper), ("lower", lower), ("carrier", carrier), ("platform", platform)):
         sh = f(); bb = sh.bounding_box()
         print(f"{n:8s} V {sh.volume / 1e3:8.3f} cm3  bbox {[round(v, 2) for v in bb.min]} .. {[round(v, 2) for v in bb.max]}"
               f"  solids {len(sh.solids())}")

@@ -52,7 +52,7 @@ LOWER = dict(
     pin_hole_d=5.0, pin_c_hole_d=7.0,  # STEP: guide holes for the pins
     pin_boss_d=7.0, pin_c_boss_d=10.0,  # STEP: bosses round the holes, dish floor to top face
     pin_hole_depth=19.75,              # STEP
-    mount=[(60.87, 0.0), (-60.87, 0.0)],  # STEP: counterbored holes; not used in the tests (plate placed on the platform)
+    mount=[(60.87, 0.0), (-60.87, 0.0)],  # STEP: counterbored holes; 2 x M5 to the build platform (as built)
     mount_d=5.85, mount_cb_d=9.5, mount_cb_depth=5.0,  # STEP; see results/platform_check.txt
 )
 

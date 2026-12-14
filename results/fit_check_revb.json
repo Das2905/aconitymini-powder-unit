@@ -1,18 +1,19 @@
 {
  "positions": {
   "6.00": [],
-  "12.75": [],
-  "19.50": []
+  "12.62": [],
+  "19.25": []
  },
  "stroke": [
   6.0,
-  19.5
+  19.25
  ],
- "plate_top_to_deck_at_end": 0.5,
- "pocket_floor_below_tube_at_end": 0.5,
+ "plate_top_to_deck_at_end": 0.75,
+ "pocket_floor_below_tube_at_end": 0.75,
+ "trimmed_bosses_to_seat_block_at_end": 1.25,
+ "pin_end_to_hole_bottom_at_end": 0.52,
+ "pins_below_plate_top_at_start": 5.98,
  "r_max_below_skirt": 68.2,
  "bore_min": 140.6,
- "depth_below_deck": 129.5,
- "screw_into_nut_bore_at_start": 16.0,
- "nut_bore_depth": 18.0
+ "depth_below_deck": 40.0
 }

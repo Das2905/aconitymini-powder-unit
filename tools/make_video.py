@@ -98,8 +98,10 @@ def cad_stroke(which, sec, text, sub, tag):
         from cad import plates
         lo_e, hi_e = P.ENGAGE_MIN, P.ENGAGE_MIN + 13.75
         a = plates.assembly(lo_e)
-        moving = {"lower"}
-        cols = dict(upper=COL["steel"], lower=COL["pla"], tray=COL["pla2"])
+        from render import machine_parts
+        a.update(machine_parts(plates.lower_z(lo_e)))
+        moving = {"lower", "platform", "m5_1", "m5_2"}
+        cols = dict(upper=COL["steel"], lower=COL["pla"], tray=COL["pla2"], platform=COL["machine"])
         parts = {k: (cut(v, 0.0), cols.get(k, COL["dark"])) for k, v in a.items()}
         az0, el = -150, 28
     else:
@@ -109,14 +111,13 @@ def cad_stroke(which, sec, text, sub, tag):
         a = RB.assembly(lo_e)
         moving = set(RB.MOVING)
         def col(k):
-            if k in ("base", "lower"): return COL["alu"]
-            if k in ("motor", "encoder"): return COL["black"]
-            if k.startswith(("bushing", "nut")): return COL["bronze"]
+            if k == "lower": return COL["steel2"]
+            if k == "platform": return COL["machine"]
             if k == "chip": return COL["chip"]
             if k.startswith("tray"): return COL["pla2"]
-            if k.startswith(("adjuster", "lead_screw")): return COL["dark"]
+            if k.startswith(("adjuster", "m5_")): return COL["dark"]
             return COL["steel"]
-        parts = {k: (v if k in ("motor", "encoder", "lead_screw") else cut(v, 0.0), col(k)) for k, v in a.items()}
+        parts = {k: (cut(v, 0.0), col(k)) for k, v in a.items()}
         az0, el = -150, 22
     mesh = {}
     for k, (sh, c) in parts.items():
@@ -218,7 +219,7 @@ def main():
                            "Rev. A: two plates in the build cylinder, printed in PLA",
                            "upper plate holds the chip flush with the deck; the platform drives the lower plate", "Test",
                            ["printed unit", "upper plate in the AconityMINI"]), 4.5))
-    segs.append(cad_stroke("A", 2.5 if a.quick else 5.0, "Dosing: the platform pushes the lower plate up",
+    segs.append(cad_stroke("A", 2.5 if a.quick else 5.0, "Dosing: the build platform lifts the screwed-on lower plate",
                            "each 1 mm step pushes 3.79 g up the feeder; 13.77 mm stroke = about 52 g per fill", "Calc"))
     segs.append(hold(slide([I("docs/images/standard_spread.jpg"), I("docs/images/retrofit_spread.jpg")],
                            "Lost powder: 18.72 g with the standard feed, 1.03 g with this unit",
@@ -235,14 +236,11 @@ def main():
     segs.append(hold(slide([I("results/dem_vs_test.png")], "Loss off the rim is small in both: 0.00-0.03 % (Sim), 0.8 % (Test)",
                            "with cohesion (Bo 3) the coarse grains clump and 88 % goes into the overflow",
                            "Sim"), 5))
-    segs.append(cad_stroke("B", 2.5 if a.quick else 5.0, "Rev. B (design, not built): the whole lower plate on a motorised axis",
-                           "3 guide rods, NEMA 17 + self-locking Tr8x2 lead screw + encoder; 0.25 mm doses = 0.95 g; tilt-set chip carrier",
+    segs.append(cad_stroke("B", 2.5 if a.quick else 5.0, "Rev. B (design, not built): same principle in 316L",
+                           "lower plate screwed to the platform, no extra actuator; 0.25 mm platform steps = 0.95 g; tilt-set chip carrier",
                            "design"))
-    segs.append(hold(slide([I("results/dosing_control.png")], "Closed loop catches stalls that open loop misses",
-                           "25 % current: open loop lost 2.75 mm of travel in 11 stalls; closed loop boosted and lost none",
-                           "Sim"), 5))
     segs.append(hold(slide([pdf_page(I("docs/drawings/revb/PB-100_assembly.pdf"))], "Drawings, BOM and sizing for rev. B",
-                           "Calc: 99.3 N worst-case load, motor margin 1.69, 0.49 µm per encoder count",
+                           "Calc: platform load up to 102 N (0.79 x a full powder bed); outer guide pins in radial slots for heat",
                            "design"), 4))
     segs.append(hold(title(["Every number is labelled Test, Calc or Sim"],
                            ["rev. A was built and tested; rev. B is a design, not built",

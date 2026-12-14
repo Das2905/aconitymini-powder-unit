@@ -9,5 +9,6 @@ cross-shaped plate: 4 screws at r 24-35 mm (perspective spread), notches at r 61
 2. Holes: the two counterbored Ø5.85 holes of PA-120 sit at r 60.87 mm, 180 deg apart. The platform's 8 screws (45 deg apart) form 4 opposite pairs; whether one lines up with the holes depends on
    how the platform is turned relative to the recoater (the plate's pocket must sit under the feeder), which the photo does not show.
    The radius cannot be settled from this photo either: scaled from the left, top and bottom edges the screw circle is r 56.9 mm (4.0 mm inside the holes, more than the 0.42 mm play of an M5 screw),
-   scaled from the right edge it is r 60.2-64.1 mm, which includes the holes. Measure the platform's screw circle before using the holes.
-3. Mounting: the thesis places the unit in the machine without tools and screws nothing to the platform; the lower plate simply sits on it and the platform lifts it.
+   scaled from the right edge it is r 60.2-64.1 mm, which includes the holes. As built, the plate was screwed to the platform with 2 x M5 through these holes, so the platform has two
+   tapped holes 180 deg apart on r ~60.9 mm; the photo cannot show which of its holes they are.
+3. Mounting (as built): the upper plate rests on its rim without tools (thesis); the lower plate is screwed to the build platform with 2 x M5 through its counterbored holes, and the platform lifts it.
