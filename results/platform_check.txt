@@ -1,0 +1,13 @@
+Lower plate PA-120 on the AconityMINI build platform (Calc, from the thesis photo)
+
+ellipse through the 8 outer screws: residual 0.45 %
+platform outer screws: 8 on a circle of r 56.9 mm (r 60.2-64.1 mm if the foreshortened right edge is used), about 45 deg apart: 22, 65, 111, 160, 209, 256, 300, 341 deg
+cross-shaped plate: 4 screws at r 24-35 mm (perspective spread), notches at r 61-61 mm
+
+1. Size: the lower plate is Ø136.4 on the Ø140 platform: 1.8 mm of platform left all round. It covers all 12 screw heads and the cross plate.
+   The photo cannot show whether any screw head stands proud of the platform; if one does, the flat underside rests on the heads.
+2. Holes: the two counterbored Ø5.85 holes of PA-120 sit at r 60.87 mm, 180 deg apart. The platform's 8 screws (45 deg apart) form 4 opposite pairs; whether one lines up with the holes depends on
+   how the platform is turned relative to the recoater (the plate's pocket must sit under the feeder), which the photo does not show.
+   The radius cannot be settled from this photo either: scaled from the left, top and bottom edges the screw circle is r 56.9 mm (4.0 mm inside the holes, more than the 0.42 mm play of an M5 screw),
+   scaled from the right edge it is r 60.2-64.1 mm, which includes the holes. Measure the platform's screw circle before using the holes.
+3. Mounting: the thesis places the unit in the machine without tools and screws nothing to the platform; the lower plate simply sits on it and the platform lifts it.

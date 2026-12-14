@@ -15,12 +15,12 @@ ROWS = [  # item, part no., name, qty, material / process, source of the geometr
     ("1", "upper", "Upper plate", 1, "PLA, FDM (Prusa MK4); also built in 316L by PBF-LB/M", "thesis STEP",
      "spreading deck, substrate recess, feeder tube, overflow box, guide pins"),
     ("2", "lower", "Lower plate", 1, "PLA, FDM (Prusa MK4)", "thesis STEP",
-     "powder pocket with detents, guide-pin holes, screwed to the build platform"),
+     "powder pocket with detents, guide-pin holes; placed on the build platform, not screwed"),
     ("3", "tray", "Overflow tray", 1, "PLA, FDM", "thesis drawing", "floor thickness ASSUMED"),
     ("4", "tray_pin", "Tray pin", 2, "PLA, FDM", "thesis drawing", "holds the tray on the overflow box"),
     ("5", "plug", "Feeder plug", 1, "PLA, FDM", "thesis drawing", "fits the feeder channel; use not documented"),
 ]
-BOUGHT = [("6", "-", "Screw M5, cap head (ASSUMED size)", 2, "steel", "-", "lower plate to build platform; length to suit")]
+BOUGHT = []   # nothing bought: the unit is placed in the machine without screws (thesis)
 
 
 def fmt_m(m):

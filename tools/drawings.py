@@ -135,7 +135,7 @@ def lower(pdf):
         "Guide holes for the upper plate's pins (H), in bosses from the dish floor to the top face.",
         f"Detents: half-spheres R{fmt(L['detent_r'])} on both x walls of the pocket, centre {fmt(L['detent_z'])} below "
         "the top face; they snap into the feeder-tube grooves.",
-        "Mounting holes (M): screws from inside the dish into the build platform (thread ASSUMED M5).",
+        "Counterbored holes (M): in the CAD, not used in the tests (the plate is placed on the build platform).",
         "Thesis version: PLA (FDM, Prusa MK4)."])
     m, mt = mass_text("lower")
     s.title_block("Lower plate", P.PART_NOS["lower"], "PLA (FDM)", m, "1:1", extra=mt)
@@ -215,13 +215,12 @@ def assembly(pdf):
         s.note(vA, pt, t, to=to)
     rows = [["1", P.PART_NOS["upper"], "Upper plate", "1", "PLA / 316L"], ["2", P.PART_NOS["lower"], "Lower plate", "1", "PLA"],
             ["3", P.PART_NOS["tray"], "Overflow tray", "1", "PLA"], ["4", P.PART_NOS["tray_pin"], "Tray pin", "2", "PLA"],
-            ["5", P.PART_NOS["plug"], "Feeder plug (loose)", "1", "PLA"],
-            ["6", "-", "Screw M5 (ASSUMED), lower plate to platform", "2", "steel"]]
+            ["5", P.PART_NOS["plug"], "Feeder plug (loose)", "1", "PLA"]]
     s.table(30, 110, ["item", "part no.", "description", "qty", "material"], rows, [10, 20, 80, 10, 25])
     fc = json.load(open(os.path.join(ROOT, "results", "fit_check.json")))["stroke"]
     s.notes(200, 110, [
         "The upper plate rests with its rim on the build-cylinder edge.",
-        "The lower plate is screwed to the build platform and rises with it; each 1 mm rise pushes powder up the feeder.",
+        "The lower plate is placed on the build platform (no screws) and rises with it; each 1 mm rise pushes powder up the feeder.",
         f"Depth below the rim seat {-zl - U['rim_t']:.3f} mm at the start position (thesis drawing: 39.042 mm).",
         f"Dosing stroke {fc['calc']['pins bottom in their holes'] - fc['calc']['detent at groove bottom end']:.2f} mm (Calc): "
         f"engagement {fc['calc']['detent at groove bottom end']} (detent stop) to {fc['calc']['pins bottom in their holes']} "

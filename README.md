@@ -11,7 +11,7 @@ A short video of the whole project is attached to the [latest release](../../rel
 The rev. A unit:
 
 - The **upper plate** rests on the cylinder edge. It holds the ceramic chip in a recess, flush with the spreading surface.
-- The **lower plate** is screwed to the build platform. Each 1 mm step of the platform pushes about 3.8 g of powder up a feeder channel in front of the recoater blade.
+- The **lower plate** is placed on the build platform, with no screws, and rises with it. Each 1 mm step of the platform pushes about 3.8 g of powder up a feeder channel in front of the recoater blade.
 - An overflow box with a removable tray catches the powder the blade carries past the chip.
 
 ![Upper plate in the AconityMINI](docs/images/upper_plate_in_machine.jpg)
@@ -49,7 +49,7 @@ Section through the feeder (right), the substrate recess (centre) and the overfl
 | part | | mass PLA (Calc) |
 |---|---|---|
 | PA-110 upper plate | spreading deck, chip recess, feeder tube, overflow box, guide pins | 111.3 g |
-| PA-120 lower plate | powder pocket with detents, pin holes, 2 mounting screws | 183.5 g |
+| PA-120 lower plate | powder pocket with detents, pin holes; sits on the build platform | 183.5 g |
 | PA-130 overflow tray + 2× PA-131 pins | catches the overflow powder | 4.5 g |
 | PA-140 feeder plug | fits the feeder channel | 15.1 g |
 
@@ -67,13 +67,16 @@ Full list: [docs/bom.md](docs/bom.md). Drawings (one PDF per part plus the assem
 | interference, 5 parts / 10 pairs at the start position | no clashes | Calc |
 | stroke sweep 0–22 mm in 0.25 mm steps | free 6.00–19.75 mm; the detent snap zone is 2.25–5.75 mm | Calc |
 | depth below the rim seat at the start | 39.042 mm, same as the thesis drawing | Calc |
+| lower plate on the AconityMINI build platform (measured on the photo) | Ø136.4 on the Ø140 platform leaves 1.8 mm all round and covers all 12 screw heads and the cross-shaped plate. The platform's 8 outer screws sit on a circle of r ≈ 57 mm (±3 mm from the photo) | Calc |
 
-Reports: [results/cad_vs_original.txt](results/cad_vs_original.txt), [results/fit_check.txt](results/fit_check.txt).
+Reports: [results/cad_vs_original.txt](results/cad_vs_original.txt), [results/fit_check.txt](results/fit_check.txt), [results/platform_check.txt](results/platform_check.txt).
+
+![Lower plate footprint over the build platform](results/platform_check.png)
 
 ### Assumptions (not documented in the thesis)
 
 - The build-cylinder bore is at least Ø140.6 mm, because the prototype's skirt fitted.
-- The mounting screws are M5, judged from the Ø5.85 clearance holes and Ø9.5 counterbores.
+- The lower plate has two counterbored Ø5.85 holes in my CAD. They were not used: the plate was placed on the platform. Whether they match the platform's screw circle cannot be settled from the photo (see the platform check).
 - The tray floor is 1.5 mm, the same as its walls.
 - The use of the feeder plug (PA-140) is not described in the thesis.
 
@@ -174,6 +177,7 @@ cad/revb.py              rev. B scripted CAD, assembly at any stroke position
 original/                my thesis STEP files, unchanged
 tools/compare_original.py    scripted CAD vs the thesis STEP
 tools/check_fit.py       rev. A interference and stroke sweep -> results/fit_check.*
+tools/platform_check.py  lower plate vs the build platform, from the photo -> results/platform_check.*
 tools/drawings.py        rev. A drawings -> docs/drawings/*.pdf
 tools/bom.py             -> docs/bom.md, docs/bom_revb.md (+ .csv)
 tools/test_results.py    thesis tests and dosing numbers -> results/test_results.*
@@ -197,6 +201,7 @@ uv sync
 uv run python cad/build.py
 uv run python tools/compare_original.py
 uv run python tools/check_fit.py
+uv run python tools/platform_check.py
 uv run python tools/drawings.py
 uv run python tools/bom.py
 uv run python tools/test_results.py

@@ -1,0 +1,33 @@
+{
+ "label": "Calc (measured on the thesis photo of the platform)",
+ "ellipse_residual_pct": 0.45,
+ "outer_screw_circle_r_mm": 56.9,
+ "outer_screw_circle_r_mm_if_right_edge_used": [
+  60.2,
+  64.1
+ ],
+ "outer_screw_angles_deg": [
+  21.7,
+  64.7,
+  110.7,
+  159.9,
+  209.4,
+  255.9,
+  299.7,
+  340.9
+ ],
+ "inner_screws_r_mm": [
+  29.3,
+  24.4,
+  35.1,
+  31.7
+ ],
+ "notches_r_mm": [
+  61.1,
+  60.6
+ ],
+ "lower_plate_d_mm": 136.4,
+ "platform_d_mm": 140.0,
+ "lower_plate_mount_holes_r_mm": 60.87,
+ "mount_hole_d_mm": 5.85
+}
