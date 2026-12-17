@@ -1,8 +1,12 @@
-# A powder application unit I designed for the AconityMINI
+# AconityMINI powder application unit
 
-The AconityMINI is a small metal printer that works by laser powder bed fusion (PBF-LB/M). Its standard powder feed spreads powder over the whole Ø140 mm build platform. That is fine for normal builds. It wastes powder when you only want a thin layer on a small ceramic chip, and the powder costs a lot (copper, active brazing alloys).
+Spreading a thin layer on a small ceramic chip usually coats the entire 140 mm build platform. At FAPS, I designed a removable two-plate insert that uses the machine’s existing lift to meter powder in front of the recoater. It fits without modifying the printer.
 
-For my project thesis (May 2025) I designed, 3D printed and tested a two-plate unit that sits in the build cylinder. After the thesis I checked the design with calculations, FEA and a DEM simulation of the spreading. Then I designed a rev. B in metal that works the same way.
+**Machine trials.** The standard feed lost 18.72 g and the PLA insert lost 1.03 g. Each configuration ran once with different starting masses and feed steps. These measurements show the scale of the loss in each run, with repeatability still open.
+
+I also produced a 316L upper plate for use at FAPS. The later all-metal revision B remains a design study. Its adjustable seat addresses chip-height variation.
+
+[Results](#results) · [The design](#the-design) · [Calculations and FEA](#calculations-and-fea) · [Repo layout](#repo-layout) · [Case study](https://das2905.github.io/projects/powder-unit.html) · [All projects](https://github.com/Das2905)
 
 ![DEM of the powder spreading over the unit](docs/images/demo.gif)
 
