@@ -1,10 +1,10 @@
 # AconityMINI powder application unit
 
-Spreading a thin layer on a small ceramic chip usually coats the entire 140 mm build platform. At FAPS, I designed a removable two-plate insert that uses the machine’s existing lift to meter powder in front of the recoater. It fits without modifying the printer.
+Spreading a thin layer on a small ceramic chip usually coats the entire 140 mm build platform. For my FAPS project thesis (November 2024 – October 2025), I designed a removable two-plate insert that uses the machine’s existing lift to meter powder in front of the recoater. It fits without modifying the printer.
 
 **Machine trials.** The standard feed lost 18.72 g and the PLA insert lost 1.03 g. Each configuration ran once with different starting masses and feed steps. These measurements show the scale of the loss in each run, with repeatability still open.
 
-I also produced a 316L upper plate for use at FAPS. The later all-metal revision B remains a design study. Its adjustable seat addresses chip-height variation.
+I built and tested both the unit and the adjustable seat that replaced its fixed chip recess. FAPS uses the 316L upper plate. Monte Carlo analysis predicted that the share of chips outside the height tolerance would fall from 59% to 0%. These percentages describe simulated variation.
 
 [Results](#results) · [The design](#the-design) · [Calculations and FEA](#calculations-and-fea) · [Repo layout](#repo-layout) · [Case study](https://das2905.github.io/projects/powder-unit.html) · [All projects](https://github.com/Das2905)
 
@@ -20,7 +20,7 @@ The rev. A unit:
 
 ![Upper plate in the AconityMINI](docs/images/upper_plate_in_machine.jpg)
 
-> **What is real and what is not.** I built the unit in PLA and tested it in the AconityMINI. One trial was run per configuration, so every Test number below comes from a single run. The CAD, drawings and calculations in this repo are scripted from my thesis CAD. Rev. B is a design only: it has not been built or tested. Every number is labelled **Test** (measured in the thesis), **Calc** (calculated here) or **Sim** (simulated here). Values that are not documented anywhere are marked **ASSUMED**.
+> **Evidence and scope.** I built the unit in PLA and tested it in the AconityMINI. One trial was run per configuration, so every Test number below comes from a single run. The CAD, drawings and calculations in this repo are scripted from my thesis CAD. The complete all-metal revision B shown below is a design study. The physical seat tests belong to the thesis unit. Every number is labelled **Test** (measured in the thesis), **Calc** (calculated here) or **Sim** (simulated here). Values that are not documented anywhere are marked **ASSUMED**.
 
 ## Results
 
@@ -131,7 +131,7 @@ Both the model and the test say the powder goes to the deck and the overflow, no
 
 ![DEM vs Test](results/dem_vs_test.png)
 
-## Rev. B: the same principle in metal (design, not built)
+## Revision B · All-metal assembly design
 
 ![Rev. B, cut at x = 0](docs/images/revb_render.png)
 
@@ -231,5 +231,5 @@ uv run python tools/make_video.py
 | rev. A as built | scripted CAD, drawings, BOM, fit check, thesis test data | done |
 | calculations and FEA | dosing, push force, PLA vs 316L under the recoater, 200 °C preheat, stack-ups | done |
 | DEM | powder spreading over the unit, compared with the test photo and the weighed loss | done |
-| rev. B | same principle in 316L (lower plate screwed to the platform), pins in radial slots, adjustable chip carrier: CAD, sizing, drawings, BOM | designed, not built |
+| rev. B | same principle in 316L (lower plate screwed to the platform), pins in radial slots, adjustable chip carrier: CAD, sizing, drawings, BOM | complete all-metal assembly remains unbuilt |
 | write-up | README, renders, demo video | done |
